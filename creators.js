@@ -33,7 +33,6 @@
       city: value('creator-city'),
       state: 'CO',
       is_18_or_older: document.getElementById('creator-age').checked,
-      drop_username: value('creator-username') || null,
       platform_urls: urls(['creator-platform', 'creator-platform-2']),
       content_samples: urls(['creator-sample', 'creator-sample-2']),
       audience_summary: value('creator-audience'),
@@ -42,14 +41,26 @@
       website: value('creator-website')
     };
 
-    window.Drop.submitCreatorApplication(payload).then(function () {
+    window.Drop.accessToken().then(function (token) {
+      if (!token) {
+        var error = new Error('signed out');
+        error.status = 401;
+        throw error;
+      }
+      return window.Drop.submitCreatorApplication(payload, token);
+    }).then(function () {
       form.reset();
       show('Application received. Check your inbox for confirmation.', 'ok');
     }).catch(function (error) {
+      var status = error && error.status;
       show(
-        error && error.status === 429
-          ? 'Too many attempts. Wait an hour and try again.'
-          : 'Your application didn’t go through. Keep this page open and try again.',
+        status === 401
+          ? 'Sign in to your Drop account to apply, then submit again.'
+          : status === 409
+            ? 'This email already has an application from another Drop account.'
+            : status === 429
+              ? 'Too many attempts. Wait an hour and try again.'
+              : 'Your application didn’t go through. Keep this page open and try again.',
         'err'
       );
     }).finally(function () {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
+import { bootSignedIn } from './helpers/fakeSession';
 
 /**
  * Smoke + regression tests for the Drop website (signed-out view).
@@ -785,8 +786,11 @@ test.describe('website smoke', () => {
 
   test('creator application submits accessible normalized fields without production writes', async ({ page }) => {
     let payload: Record<string, unknown> | undefined;
+    let auth: string | undefined;
+    await bootSignedIn(page);
     await page.route('**/functions/v1/submit-creator-application', async (route) => {
       payload = route.request().postDataJSON();
+      auth = route.request().headers().authorization;
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"status":"received"}' });
     });
     await page.goto('/creators.html');
@@ -794,7 +798,6 @@ test.describe('website smoke', () => {
     await page.locator('#creator-email').fill('Raver@Example.com');
     await page.locator('#creator-name').fill('Raver Maya');
     await page.locator('#creator-city').fill('Denver');
-    await page.locator('#creator-username').fill('@raver_maya');
     await page.locator('#creator-platform').fill('https://instagram.com/raver_maya');
     await page.locator('#creator-sample').fill('https://instagram.com/p/example');
     await page.locator('#creator-audience').fill('Colorado ravers looking for local shows.');
@@ -806,6 +809,31 @@ test.describe('website smoke', () => {
     expect(payload?.email).toBe('raver@example.com');
     expect(payload?.state).toBe('CO');
     expect(payload?.platform_urls).toEqual(['https://instagram.com/raver_maya']);
+    expect(payload && 'drop_username' in payload).toBe(false);
+    expect(auth).toBe('Bearer fake-user-jwt');
+  });
+
+  test('creator application asks a signed-out visitor to sign in and sends nothing', async ({ page }) => {
+    let calls = 0;
+    await bootSignedIn(page, { signedOut:true });
+    await page.route('**/functions/v1/submit-creator-application', (route) => {
+      calls++;
+      return route.fulfill({ status: 200, body: '{}' });
+    });
+    await page.goto('/creators.html');
+    await expect(page.locator('#creator-signin a')).toHaveAttribute('href', '/app/index.html?mode=login&next=/creators');
+    await page.locator('#creator-email').fill('raver@example.com');
+    await page.locator('#creator-name').fill('Raver Maya');
+    await page.locator('#creator-city').fill('Denver');
+    await page.locator('#creator-platform').fill('https://instagram.com/raver_maya');
+    await page.locator('#creator-sample').fill('https://instagram.com/p/example');
+    await page.locator('#creator-audience').fill('Colorado ravers looking for local shows.');
+    await page.locator('#creator-motivation').fill('I want to help Colorado fans discover the right shows.');
+    await page.locator('#creator-age').check();
+    await page.locator('#creator-expectations').check();
+    await page.locator('.creator-submit').click();
+    await expect(page.locator('.creator-message')).toContainText(/sign in to your drop account/i);
+    expect(calls).toBe(0);
   });
 
   test('creator pretty URL avoids a Cloudflare self-redirect', () => {
@@ -813,11 +841,12 @@ test.describe('website smoke', () => {
   });
 
   test('creator application surfaces validation, rate limiting, and outages', async ({ page }) => {
+    await bootSignedIn(page);
     await page.goto('/creators.html');
     await page.locator('.creator-submit').click();
     await expect(page.locator('.creator-message')).toContainText(/required fields/i);
 
-    for (const status of [429, 500]) {
+    for (const status of [429, 409, 500]) {
       await page.route('**/functions/v1/submit-creator-application', (route) =>
         route.fulfill({ status, body: '' }));
       await page.locator('#creator-email').fill('raver@example.com');
@@ -831,7 +860,7 @@ test.describe('website smoke', () => {
       await page.locator('#creator-expectations').check();
       await page.locator('.creator-submit').click();
       await expect(page.locator('.creator-message')).toContainText(
-        status === 429 ? /wait an hour/i : /didn’t go through/i,
+        status === 429 ? /wait an hour/i : status === 409 ? /another drop account/i : /didn’t go through/i,
       );
       await page.unroute('**/functions/v1/submit-creator-application');
     }

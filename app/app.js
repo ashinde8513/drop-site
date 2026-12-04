@@ -647,6 +647,7 @@
   function parseNextTarget(value) {
     if (typeof value !== 'string' || value.length > 200) return null;
     if (value === '/artists') return { kind:'artists' };
+    if (value === '/creators') return { kind:'creators' };
     var m = value.match(/^\/(artist|venue)\/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(\/[a-z0-9-]{0,120})?$/i);
     return m ? { kind:m[1], id:m[2].toLowerCase() } : null;
   }
@@ -1753,6 +1754,7 @@ class Component extends DCLogic {
     const follow = !(await this._hadSessionAtLoad);
     if (this.state.userId !== uid) return;
     if (target.kind === 'artists') { this.go('artists'); return; }
+    if (target.kind === 'creators') { location.assign('/creators'); return; }
     try {
       if (target.kind === 'artist') {
         const { data } = await supa.from('artists').select('id,name').eq('id', target.id).maybeSingle();

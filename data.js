@@ -124,12 +124,25 @@
     });
   }
 
-  Drop.submitCreatorApplication = function (application) {
+  // Creator applications are tied to the signed-in Drop account. Reads the same
+  // stored session as /app/ (same origin, default storage key); null when signed out.
+  var authClient = null;
+  Drop.accessToken = function () {
+    if (!window.supabase || !window.supabase.createClient) return Promise.resolve(null);
+    authClient = authClient || window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+      auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    return authClient.auth.getSession().then(function (r) {
+      return (r && r.data && r.data.session && r.data.session.access_token) || null;
+    }, function () { return null; });
+  };
+
+  Drop.submitCreatorApplication = function (application, accessToken) {
     return fetch(FUNCTIONS + 'submit-creator-application', {
       method: 'POST',
       headers: {
         apikey: SUPA_KEY,
-        Authorization: 'Bearer ' + SUPA_KEY,
+        Authorization: 'Bearer ' + accessToken,
         'Content-Type': 'application/json',
       },
       referrerPolicy: 'no-referrer',

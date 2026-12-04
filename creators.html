@@ -105,6 +105,7 @@
       <form class="creator-form" id="creator-application" novalidate>
         <h2>Apply to the founding cohort</h2>
         <p class="creator-form__intro">Applicants must be 18+, based in Colorado, and able to join one feedback session and publish two original Drop-related pieces during the pilot.</p>
+        <p class="creator-form__intro" id="creator-signin">Your application is tied to the Drop account you're signed in with. <a href="/app/index.html?mode=login&amp;next=/creators">Sign in or create a free account</a> first, then come back here.</p>
 
         <div class="creator-field">
           <label for="creator-email">Email</label>
@@ -117,10 +118,6 @@
         <div class="creator-field">
           <label for="creator-city">Colorado city</label>
           <input id="creator-city" name="city" type="text" autocomplete="address-level2" required maxlength="80" placeholder="Denver" />
-        </div>
-        <div class="creator-field">
-          <label for="creator-username">Drop username <span class="creator-hint">(optional to apply; required before acceptance)</span></label>
-          <input id="creator-username" name="drop_username" type="text" autocomplete="username" maxlength="31" placeholder="@your_handle" />
         </div>
         <div class="creator-field">
           <label for="creator-platform">Primary creator profile URL</label>
@@ -189,6 +186,7 @@
       </article>
     </section>
   </main>
+  <script src="/vendor/supabase.js"></script>
   <script src="/data.js"></script>
   <script src="/creators.js"></script>
 <!--/email_off-->

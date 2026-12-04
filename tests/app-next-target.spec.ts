@@ -32,6 +32,14 @@ test.describe('?next= from public Follow links', () => {
     expect(page.url()).not.toContain('next=');
   });
 
+  test('creator program link returns to the application after sign-in', async ({ page }) => {
+    await bootSignedIn(page, { signedOut:true }, [EVENT]);
+    await page.route((u: URL) => u.pathname === '/creators', r => r.fulfill({ status:200, contentType:'text/html', body:'<title>creators</title>' }));
+    await page.goto('/app/index.html?mode=login&next=/creators');
+    await logIn(page);
+    await page.waitForURL(/\/creators$/);
+  });
+
   test('venue link follows the venue after sign-in', async ({ page }) => {
     await bootSignedIn(page, { signedOut:true }, [EVENT]);
     await page.goto(`/app/index.html?mode=login&next=/venue/${VENUE}/mission-ballroom-denver`);
