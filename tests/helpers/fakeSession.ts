@@ -8,7 +8,7 @@ export const USER_ID = '11111111-1111-4111-8111-111111111111';
 const FAKE = String.raw`
 (function () {
   var cfg = window.__cfg || {}, calls = [], listeners = [], failLeft = cfg.failComplianceTimes || 0, held = [];
-  var session = cfg.signedOut ? null : { user:{ id:'${USER_ID}', email:'a@example.com', created_at:'2020-01-01T00:00:00Z' } };
+  var session = cfg.signedOut ? null : { access_token:'fake-user-jwt', user:{ id:'${USER_ID}', email:'a@example.com', created_at:'2020-01-01T00:00:00Z' } };
   function res(data, error) { return { data:data, error:error || null, count:0 }; }
   function query(table) {
     var ops = [], chain;
@@ -41,7 +41,7 @@ const FAKE = String.raw`
     auth:{
       getSession:async function () { return { data:{ session:session }, error:null }; },
       onAuthStateChange:function (l) { listeners.push(l); return { data:{ subscription:{ unsubscribe:function () {} } } }; },
-      signInWithPassword:async function () { session = { user:{ id:'${USER_ID}', email:'a@example.com', created_at:'2020-01-01T00:00:00Z' } }; return { data:{ session:session }, error:null }; },
+      signInWithPassword:async function () { session = { access_token:'fake-user-jwt', user:{ id:'${USER_ID}', email:'a@example.com', created_at:'2020-01-01T00:00:00Z' } }; return { data:{ session:session }, error:null }; },
       signOut:async function (opts) { calls.push({ kind:'signOut', opts:opts }); session = null; window.__fake.emit('SIGNED_OUT'); return { error:null }; },
       signInWithOAuth:async function (i) { calls.push({ kind:'oauth', input:i }); return { data:{ url:'https://oauth.example.test' }, error:null }; },
       signUp:async function (i) { calls.push({ kind:'signUp', input:i }); return { data:{ session:null }, error:null }; },
