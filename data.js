@@ -126,13 +126,25 @@
 
   // Creator applications are tied to the signed-in Drop account. Reads the same
   // stored session as /app/ (same origin, default storage key); null when signed out.
+  // supabase.js loads on first use so it stays out of the page-weight budget.
   var authClient = null;
-  Drop.accessToken = function () {
-    if (!window.supabase || !window.supabase.createClient) return Promise.resolve(null);
-    authClient = authClient || window.supabase.createClient(SUPA_URL, SUPA_KEY, {
-      auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }
+  function loadSupabase() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = '/vendor/supabase.js';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
     });
-    return authClient.auth.getSession().then(function (r) {
+  }
+  Drop.accessToken = function () {
+    return loadSupabase().then(function () {
+      authClient = authClient || window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+        auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+      return authClient.auth.getSession();
+    }).then(function (r) {
       return (r && r.data && r.data.session && r.data.session.access_token) || null;
     }, function () { return null; });
   };
