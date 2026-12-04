@@ -2503,7 +2503,10 @@ class Component extends DCLogic {
         return true;
       }
       this._confirmingSignupEmail = false;
-      this.setState({ authBusy:false, screen:'login', authError:'Email confirmed. Log in to finish setting up your account.' });
+      // On a phone the signup most likely started in the Drop app: offer a way back into it
+      // (the app's login screen) instead of leaving the person on the website, signed out.
+      const onPhone = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+      this.setState({ authBusy:false, screen:'login', confirmedOpenApp:onPhone, authError:'Email confirmed. Log in to finish setting up your account.' });
       return true;
     }
     try { localStorage.removeItem(PENDING_SIGNUP_EMAIL_KEY); } catch (_) {}
@@ -3991,6 +3994,7 @@ class Component extends DCLogic {
       authed: s.authed, signedOut: !s.authed,
       // PHASE 1 auth UI state
       authError: s.authError, authBusy: s.authBusy,
+      confirmedOpenApp: !!s.confirmedOpenApp && s.screen === 'login',
       loginBtnLabel: s.authBusy ? 'Working…' : 'Log in',
       signupBtnLabel: s.authBusy ? 'Working…' : 'Create account',
       username: s.username, signupEmail: s.signupEmail,

@@ -238,6 +238,7 @@
         </div>
         <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" style="width:100%;height:52px;padding:0 var(--sp-lg);margin-bottom:var(--sp-md);border-radius:var(--r-md);background:var(--surface-alt);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:var(--fs-md);" />
         <sc-if value="{{ authError }}"><div role="alert" style="color:var(--danger);font-size:var(--fs-sm);margin-bottom:var(--sp-md);">{{ authError }}</div></sc-if>
+        <sc-if value="{{ confirmedOpenApp }}"><a id="confirm-open-app" class="btn btn--primary btn--block" href="drop://login" style="margin-bottom:var(--sp-md);">Open Drop</a><p style="color:var(--text-secondary);font-size:var(--fs-sm);margin:0 0 var(--sp-md);text-align:center;">Signed up in the Drop app? Log in there. Or log in here.</p></sc-if>
         <button id="login-submit" type="submit" class="btn btn--primary btn--block" onClick="{{ doLogin }}" disabled="{{ authBusy }}">{{ loginBtnLabel }}</button>
         <div style="display:flex;align-items:center;gap:var(--sp-md);margin:var(--sp-xl) 0;color:var(--text-muted);font-size:var(--fs-xs);">
           <span style="flex:1;height:1px;background:var(--border);"></span>OR<span style="flex:1;height:1px;background:var(--border);"></span>
