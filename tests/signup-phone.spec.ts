@@ -382,7 +382,7 @@ test.describe('phone signup behavior', () => {
   });
 
   test('on a phone, a confirmation link for a signup started elsewhere offers Open Drop; desktop does not', async ({ page }) => {
-    // Native app signups get the same email: on a phone, hand the person back to the app's login.
+    // Native app signups get the same email: on a phone, hand the person back to the app.
     await installFakeSupabase(page, { session:false });
     await page.goto('/app/index.html?mode=signup-complete&token_hash=app-signup-token&type=email');
 
@@ -390,7 +390,8 @@ test.describe('phone signup behavior', () => {
     const openApp = page.locator('#confirm-open-app');
     if (test.info().project.name === 'mobile-safari') {
       await expect(openApp).toBeVisible();
-      await expect(openApp).toHaveAttribute('href', 'drop://login');
+      // verify-email is on the app's external-link allowlist (externalRoute.ts); its "I've confirmed" opens login.
+      await expect(openApp).toHaveAttribute('href', 'drop://verify-email');
     } else {
       await expect(openApp).toHaveCount(0);
     }
