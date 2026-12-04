@@ -143,10 +143,10 @@
       authClient = authClient || window.supabase.createClient(SUPA_URL, SUPA_KEY, {
         auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }
       });
-      return authClient.auth.getSession();
-    }).then(function (r) {
-      return (r && r.data && r.data.session && r.data.session.access_token) || null;
-    }, function () { return null; });
+      return authClient.auth.getSession().then(function (r) {
+        return (r && r.data && r.data.session && r.data.session.access_token) || null;
+      }, function () { return null; });
+    });
   };
 
   Drop.submitCreatorApplication = function (application, accessToken) {

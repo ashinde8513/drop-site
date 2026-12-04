@@ -813,6 +813,22 @@ test.describe('website smoke', () => {
     expect(auth).toBe('Bearer fake-user-jwt');
   });
 
+  test('creator application shows the generic error, not a sign-in prompt, when the sign-in client fails to load', async ({ page }) => {
+    await page.route('**/vendor/supabase.js', (route) => route.abort());
+    await page.goto('/creators.html');
+    await page.locator('#creator-email').fill('raver@example.com');
+    await page.locator('#creator-name').fill('Raver Maya');
+    await page.locator('#creator-city').fill('Denver');
+    await page.locator('#creator-platform').fill('https://instagram.com/raver_maya');
+    await page.locator('#creator-sample').fill('https://instagram.com/p/example');
+    await page.locator('#creator-audience').fill('Colorado ravers looking for local shows.');
+    await page.locator('#creator-motivation').fill('I want to help Colorado fans discover the right shows.');
+    await page.locator('#creator-age').check();
+    await page.locator('#creator-expectations').check();
+    await page.locator('.creator-submit').click();
+    await expect(page.locator('.creator-message')).toContainText(/didn’t go through/i);
+  });
+
   test('creator application asks a signed-out visitor to sign in and sends nothing', async ({ page }) => {
     let calls = 0;
     await bootSignedIn(page, { signedOut:true });
@@ -846,7 +862,7 @@ test.describe('website smoke', () => {
     await page.locator('.creator-submit').click();
     await expect(page.locator('.creator-message')).toContainText(/required fields/i);
 
-    for (const status of [429, 409, 500]) {
+    for (const status of [429, 500]) {
       await page.route('**/functions/v1/submit-creator-application', (route) =>
         route.fulfill({ status, body: '' }));
       await page.locator('#creator-email').fill('raver@example.com');
@@ -860,7 +876,7 @@ test.describe('website smoke', () => {
       await page.locator('#creator-expectations').check();
       await page.locator('.creator-submit').click();
       await expect(page.locator('.creator-message')).toContainText(
-        status === 429 ? /wait an hour/i : status === 409 ? /another drop account/i : /didn’t go through/i,
+        status === 429 ? /wait an hour/i : /didn’t go through/i,
       );
       await page.unroute('**/functions/v1/submit-creator-application');
     }

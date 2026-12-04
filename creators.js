@@ -56,11 +56,9 @@
       show(
         status === 401
           ? 'Sign in to your Drop account to apply, then submit again.'
-          : status === 409
-            ? 'This email already has an application from another Drop account.'
-            : status === 429
-              ? 'Too many attempts. Wait an hour and try again.'
-              : 'Your application didn’t go through. Keep this page open and try again.',
+          : status === 429
+            ? 'Too many attempts. Wait an hour and try again.'
+            : 'Your application didn’t go through. Keep this page open and try again.',
         'err'
       );
     }).finally(function () {
