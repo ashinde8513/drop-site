@@ -381,6 +381,24 @@ test.describe('phone signup behavior', () => {
     expect(await page.evaluate(() => localStorage.getItem('drop.pendingSignupEmail'))).toBe('someone-else@example.com');
   });
 
+  test('on a phone, a confirmation link for a signup started elsewhere offers Open Drop; desktop does not', async ({ page }) => {
+    // Native app signups get the same email: on a phone, hand the person back to the app.
+    await installFakeSupabase(page, { session:false });
+    await page.goto('/app/index.html?mode=signup-complete&token_hash=app-signup-token&type=email');
+
+    await expect(page.getByText('Email confirmed. Log in to finish setting up your account.')).toBeVisible();
+    const openApp = page.locator('#confirm-open-app');
+    if (test.info().project.name === 'mobile-safari') {
+      await expect(openApp).toBeVisible();
+      // verify-email is on the app's external-link allowlist (externalRoute.ts); its "I've confirmed" opens login.
+      await expect(openApp).toHaveAttribute('href', 'drop://verify-email');
+    } else {
+      await expect(openApp).toHaveCount(0);
+    }
+    // Still signed out: the link never carries a session into the app or this browser.
+    expect(await page.evaluate(() => (window as any).__dropFake.calls.filter((call: any) => call.name === 'signup_compliance_status'))).toHaveLength(0);
+  });
+
   test('invalid token-hash confirmation fails closed and scrubs the URL', async ({ page }) => {
     await installFakeSupabase(page, { session:false, failEmailConfirmation:true });
     await page.goto('/app/index.html?mode=signup-complete&token_hash=expired-token&type=email&safe=1');
