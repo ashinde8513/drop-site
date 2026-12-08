@@ -12,6 +12,7 @@
     "/sitemap-entities.xml",
     "/go",
     "/reset-password",
+    "/auth/confirm",
     "/csp-report",
     "/search",
     "/e/*",

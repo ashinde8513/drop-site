@@ -24,7 +24,7 @@ test('AASA preserves existing links without capturing Crew URLs in older install
   const detail = association.applinks.details[0];
   assert.deepEqual(detail.appIDs, ['S6H8PA7TUH.app.resonanceventures.drop']);
   const paths = detail.components.map((component) => component['/']);
-  assert.deepEqual(paths, ['/event/*', '/plan/*', '/reset-password', '/']);
+  assert.deepEqual(paths, ['/event/*', '/plan/*', '/reset-password', '/auth/confirm', '/']);
   assert.ok(detail.components.every((component) => !component.exclude));
 });
 
