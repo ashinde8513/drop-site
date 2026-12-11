@@ -909,6 +909,32 @@ test.describe('website smoke', () => {
     });
   });
 
+  test('invite id crosses to browser signup only as a UUID next to a valid ref', async ({ page }) => {
+    const ref = '11111111-1111-4111-8111-111111111111';
+    const inv = '44444444-4444-4444-8444-444444444444';
+    const signupParams = async (query: string) => {
+      await page.goto(`/index.html?${query}`);
+      return Object.fromEntries(new URL(await page.locator('a[href*="mode=signup"]').first().getAttribute('href') || '').searchParams);
+    };
+    expect(await signupParams(`ref=${ref}&inv=${inv.toUpperCase()}&src=upcoming_share`)).toMatchObject({ ref, inv, src:'upcoming_share', kind:'signup' });
+    expect(await signupParams(`ref=${ref}&inv=%22%3E%3Cscript%3E`)).not.toHaveProperty('inv');
+    expect(await signupParams(`inv=${inv}`)).not.toHaveProperty('inv');
+  });
+
+  test('plan invitation join link keeps a valid invite id', async ({ page }) => {
+    const plan = '33333333-3333-4333-8333-333333333333';
+    const ref = '11111111-1111-4111-8111-111111111111';
+    const inv = '44444444-4444-4444-8444-444444444444';
+    // Pages serves /plan/* from share-plan.html (_redirects); the local test server has no such rewrite.
+    await page.route('**/plan/*', (route) => route.fulfill({ contentType:'text/html', body:readFileSync(resolve('share-plan.html'), 'utf8') }));
+    const join = async (query: string) => {
+      await page.goto(`/plan/${plan}?${query}`);
+      return Object.fromEntries(new URL(await page.locator('#plan-join').getAttribute('href') || '').searchParams);
+    };
+    expect(await join(`ref=${ref}&src=plan_share&inv=${inv}`)).toMatchObject({ ref, kind:'plan', target:plan, inv });
+    expect(await join(`ref=${ref}&inv=not-a-uuid`)).not.toHaveProperty('inv');
+  });
+
   test('signed-in web preserves creator codes until compliant attribution and shows active badge', () => {
     const appScript = readFileSync(resolve('app/app.js'), 'utf8');
     const appTemplate = readFileSync(resolve('app/index.html'), 'utf8');
@@ -931,6 +957,8 @@ test.describe('website smoke', () => {
     expect(implementation?.[1]).toContain('if (!SIGNUP_REFERRAL_RPC_ENABLED) return;');
     expect(implementation?.[1].indexOf('if (!SIGNUP_REFERRAL_RPC_ENABLED) return;'))
       .toBeLessThan(implementation?.[1].indexOf("supa.rpc('record_signup_referral'"));
+    expect(implementation?.[1].indexOf('if (!SIGNUP_REFERRAL_RPC_ENABLED) return;'))
+      .toBeLessThan(implementation?.[1].indexOf("supa.rpc('bind_invite_signup'"));
   });
 
   test('TikTok production stays read-only while sandbox asks for publishing consent', async ({ page }) => {

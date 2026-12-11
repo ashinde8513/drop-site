@@ -686,11 +686,12 @@
     var kind = value.kind;
     var target = value.target == null || value.target === '' ? null : String(value.target).toLowerCase();
     var capturedAt = Number(value.capturedAt);
+    var inviteId = ATTRIBUTION_UUID.test(String(value.inviteId || '')) ? String(value.inviteId).toLowerCase() : null;
     if (!ATTRIBUTION_UUID.test(ref) || (source && !ATTRIBUTION_SOURCES.has(source))) return null;
     if (!['event','plan','signup'].includes(kind)) return null;
     if ((kind === 'event' || kind === 'plan') !== !!(target && ATTRIBUTION_UUID.test(target))) return null;
     if (!Number.isFinite(capturedAt) || capturedAt <= 0 || capturedAt > Date.now() || Date.now() - capturedAt > 24 * 60 * 60 * 1000) return null;
-    return { ref:ref, source:source, kind:kind, target:kind === 'signup' ? null : target, capturedAt:capturedAt };
+    return { ref:ref, source:source, kind:kind, target:kind === 'signup' ? null : target, inviteId:inviteId, capturedAt:capturedAt };
   }
   function pendingReferral() {
     var raw = null;
@@ -709,7 +710,7 @@
     var params = new URLSearchParams(location.search);
     var value = normalizePendingReferral({
       ref:params.get('ref'), source:params.get('src'), kind:params.get('kind') || 'signup',
-      target:params.get('target'), capturedAt:Date.now()
+      target:params.get('target'), inviteId:params.get('inv'), capturedAt:Date.now()
     });
     if (!value) return;
     try { localStorage.setItem(PENDING_REFERRAL_KEY, JSON.stringify(value)); } catch (_) {}
@@ -726,6 +727,7 @@
       if (referral.source) url.searchParams.set('src', referral.source);
       url.searchParams.set('kind', referral.kind);
       if (referral.target) url.searchParams.set('target', referral.target);
+      if (referral.inviteId) url.searchParams.set('inv', referral.inviteId);
     }
     var creator = pendingCreatorCode();
     if (creator) url.searchParams.set('creator', creator);
@@ -1994,14 +1996,21 @@ class Component extends DCLogic {
     if (!SIGNUP_REFERRAL_RPC_ENABLED) return;
     supa.rpc('signup_compliance_status').then(({ data, error })=>{
       if (error || !data || data.user_id !== uid || data.complete !== true) return;
-      supa.rpc('record_signup_referral', {
+      const settle = ({ data:result, error:referralError })=>{
+        if (referralError) return;
+        if (['recorded','already_attributed','ineligible','self_referral'].includes(result)) clearPendingReferral();
+      };
+      const record = ()=>supa.rpc('record_signup_referral', {
         p_referrer:referral.ref,
         p_kind:referral.kind,
         p_target:referral.target,
         p_source:referral.source
-      }).then(({ data:result, error:referralError })=>{
-        if (referralError) return;
-        if (['recorded','already_attributed','ineligible','self_referral'].includes(result)) clearPendingReferral();
+      }).then(settle);
+      // Same order as the app (B18b): an invite link binds its invites row, which also records the referral; an unknown invite falls back to the plain referral.
+      if (!referral.inviteId) { record(); return; }
+      supa.rpc('bind_invite_signup', { p_invite:referral.inviteId }).then((bound)=>{
+        if (!bound.error && bound.data === 'ineligible') record();
+        else settle(bound);
       });
     });
   }

@@ -66,6 +66,7 @@
         if (source) signup.searchParams.set('src', source);
         signup.searchParams.set('kind', 'plan');
         signup.searchParams.set('target', planId);
+        if (uuid.test(p.get('inv') || '')) signup.searchParams.set('inv', p.get('inv').toLowerCase());
       }
       document.getElementById('plan-join').href = signup.toString();
     })();
