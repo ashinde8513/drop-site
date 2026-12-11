@@ -7,7 +7,10 @@
   - "Share previews and the plan invitation page" (#280): `og-image.png` 2400x1260 / 692 KB to 1200x630 / 213 KB (new 300 KB budget test); plan page gets an h1 and a store link tagged `plan`.
   - "Event data: TBA-time shows carry their calendar date" (#281): `eventLd` gives a date-only `startDate` for TBA shows instead of a midnight-UTC placeholder.
   - "A11y: card and venue-row names include their visible text" (#283): removes overriding `aria-label`s (WCAG 2.5.3, failed on every card page); focus ring on the /events city box; venue caret hidden from screen readers.
-  - "City and genre pages: no layout jump when show cards load" (#284): the crawler show list in the rail was 9,508 px tall at 375 px; now clamped to card height (city CLS was 0.265).
+  - "City and genre pages: no layout jump when show cards load" (#284): the crawler show list in the rail was 9,508 px tall at 375 px; now clamped to card height. Live CLS stayed 0.265 after it shipped.
+  - "City and genre pages: See all stays beside the heading on phones" (#290): the real city CLS cause. "See all →" wrapped below the heading and back during the font swap, moving the rail 55 px twice. 0.265 to 0.023 with the rule injected on live.
+  - "Deploy ships only the newest main" (#289): #280's deploy finished after #279's and put older pages on the site for a few minutes (old /venues title seen live). A run now skips its deploy when main has a newer non-docs commit.
+  - "Invite links keep the invite id through web signup" (#286): `inv` reaches web signup and the web app binds the invite before the plain referral, still behind the off-by-default flag. Held: "Held (A633): web signups record their referral" (draft #288) and the invite copy (draft #287).
 - **Lighthouse before fixes (mobile):** home 84/98/100/100, LCP 3.6 s; /events 89/100/100/100, CLS 0.105; city 81/98/100/100, CLS 0.265; event 99/100/100/100, LCP 1.8 s; /download 96/98/100/100.
 - **Delivery:** `.github/workflows/deploy.yml` runs the full test job then `wrangler pages deploy` on every push to main (docs-only pushes skip the deploy), so each merge shipped to production.
 - **Not done:**
@@ -16,4 +19,5 @@
   - Event JSON-LD gaps with no honest source: organizer (21/21 sampled), streetAddress (15/21), offers.price (6/21).
   - mobile-safari Playwright runs only in CI (no local WebKit). No device check.
 - **Catalog data findings (for the catalog owner, not website code):** 234 upcoming published events stored at exactly 00:00 UTC with `time_tbd=false`; one venue stored as both "Td Garden" and "TD Garden"; three third-party image URLs that return non-images (the card fallback covers them).
-- **Next steps (ranked):** 1. Take the homepage FAQ through the "Website design prompt" project, then port it. 2. Re-run mobile Lighthouse on /city?city=Denver and /events to confirm CLS. 3. Server-render the /events and /artists grids after design QA.
+- **Live-verified after deploy:** invite redirect keeps `inv` and `upcoming_share`; new titles and home description; llms.txt without quotes; og-image 212,739 bytes; plan page h1 and `plan` store tag; TBA `startDate` "2026-12-26"; rail clamp in site.css; axe 0 violations on /, /events, /venues, /city?city=Denver, /artists at 1440 and 375 px.
+- **Next steps (ranked):** 1. A633: if Arya approves, rebase draft #288 on main, merge, run the verification in the coordinator's private A633 notes, then un-draft #287. 2. After #290 deploys, re-run mobile Lighthouse on /city?city=Denver (target CLS < 0.1) and record /events shifts (0.106). 3. Take the homepage FAQ through the "Website design prompt" project, then port it. 4. Server-render the /events and /artists grids after design QA.
