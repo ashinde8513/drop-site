@@ -53,3 +53,9 @@ test('no first-party image is heavier than the image budget', () => {
   for (const f of readdirSync(root)) if (/\.(png|jpe?g|webp|svg)$/i.test(f) && !f.startsWith('og-') && statSync(new URL(f, root)).size / 1024 > IMAGE_MAX_KB) heavy.push(f);
   assert.deepEqual(heavy, [], 'image budget exceeded');
 });
+
+test('social share cards stay small enough for chat-app link previews', () => {
+  // WhatsApp drops og:image previews above roughly 300 KB.
+  const big = readdirSync(root).filter((f) => /^og-.*\.(png|jpe?g|webp)$/i.test(f) && statSync(new URL(f, root)).size / 1024 > 300);
+  assert.deepEqual(big, []);
+});
