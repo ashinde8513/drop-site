@@ -52,9 +52,25 @@ jobs:
       cancel-in-progress: true # only the newest main matters
     steps:
       - uses: actions/checkout@v4
+      # cancel-in-progress only stops overlapping deploys. A run whose test job finished
+      # after a newer commit's deploy would otherwise ship the older commit over it.
+      # If the newer run then fails its tests, production stays on the last good deploy.
+      - name: Skip if a newer commit is already on main
+        id: head
+        if: github.event_name == 'push'
+        run: |
+          git fetch -q --depth=1 origin main
+          tip=$(git rev-parse FETCH_HEAD)
+          # Docs-only commits skip this workflow (paths-ignore), so only a newer non-docs change counts.
+          if [ "$tip" != "$GITHUB_SHA" ] && git diff --name-only "$GITHUB_SHA" "$tip" | grep -qvE '\.md$|^docs/|^history/'; then
+            echo "::notice::main is at $tip, not $GITHUB_SHA: that commit's run deploys it"
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build dist (whitelist — repo docs/tests/config never ship)
+        if: steps.head.outputs.stale != 'true'
         run: bash scripts/build-dist.sh
       - name: Sanity-check dist before deploy
+        if: steps.head.outputs.stale != 'true'
         run: |
           test -f dist/index.html || { echo "::error::dist/index.html missing"; exit 1; }
           test -f dist/_redirects && test -f dist/_headers || { echo "::error::_redirects/_headers missing"; exit 1; }
@@ -64,6 +80,7 @@ jobs:
             || { echo "::error::AASA lost or stale — refusing to deploy a universal-links regression"; exit 1; }
           node scripts/verify-android-assetlinks.mjs
       - name: Deploy to Cloudflare Pages (production)
+        if: steps.head.outputs.stale != 'true'
         # Pinned to a commit SHA (not the mutable @v3 tag): this third-party action
         # receives the production CLOUDFLARE_API_TOKEN, so a retagged @v3 must not be
         # able to swap in malicious code. Same SHA pin as drop-mobile-app. v3.15.0.
@@ -73,6 +90,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=drop-site --branch=main
       - name: Live route check (a route shadowed by a new Function ships as a 404 otherwise)
+        if: steps.head.outputs.stale != 'true'
         run: |
           check() { # path expected-status
             for i in $(seq 1 30); do

@@ -43,6 +43,15 @@ test('CI browser image matches the locked Playwright version and pins its digest
   assert.equal(image[1], lock.packages['node_modules/@playwright/test'].version);
 });
 
+test('deploy ships only the newest main: a stale run skips every deploy step', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const job = workflow.slice(workflow.indexOf('\n  deploy:'));
+  assert.match(job, /git fetch -q --depth=1 origin main/);
+  const steps = job.split('\n      - ').slice(3); // after the job header, checkout and the head check
+  assert.ok(steps.length >= 4);
+  for (const step of steps) assert.match(step, /if: steps\.head\.outputs\.stale != 'true'/, step.split('\n')[0]);
+});
+
 const readRepo = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('static and Function responses share one security header baseline', async () => {
