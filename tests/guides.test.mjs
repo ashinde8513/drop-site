@@ -65,3 +65,10 @@ test('markdown renderer escapes HTML and links citations, tables and quotes', ()
   assert.doesNotMatch(renderMarkdown('[x](//evil.test/a)').html, /href="\/\/evil/);
   assert.deepEqual(faqFrom('## What to pack?\n\n- Earplugs\n- Water\n'), []);
 });
+
+test('quoted frontmatter values lose their quotes', () => {
+  const { meta } = parseGuide('---\ntitle: "A: B"\nmeta_description: \'Say "hi"\'\nslug: x\nlast_verified: 2026-12-11\n---\nbody');
+  assert.equal(meta.title, 'A: B');
+  assert.equal(meta.meta_description, 'Say "hi"');
+  for (const slug of slugs) assert.doesNotMatch(read('guides/' + slug + '.html'), /<title>"/, slug);
+});
