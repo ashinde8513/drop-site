@@ -232,7 +232,7 @@ test('/venues server-renders crawlable directory rows the page script then repla
   ]);
   assert.ok(html.indexOf('>CO<') < html.indexOf('>CA<'), 'bigger state first');
   assert.ok(html.indexOf('Ogden') < html.indexOf('Red &lt;Rocks&gt;'), 'busiest venue first');
-  assert.match(html, new RegExp(`<a class="v-row" href="/venue/${venueId}/red-rocks-morrison" aria-label="Red &lt;Rocks&gt; — 9 upcoming shows">`));
+  assert.match(html, new RegExp(`<a class="v-row" href="/venue/${venueId}/red-rocks-morrison">`));
   assert.match(html, /Denver · 12 upcoming shows/);
   assert.match(html, /San Francisco · 1 upcoming show</);
   assert.doesNotMatch(html, /<Rocks>/);

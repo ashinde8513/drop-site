@@ -280,7 +280,7 @@ export function venueDirectoryHtml(venues) {
     '<div class="v-group" data-ssr><div class="v-group__head"><span class="v-group__state">' + escapeHtml(state) + '</span><span class="v-group__count">' + list.length + '</span></div>' +
     list.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).map((venue) => {
       const shows = venue.count + ' upcoming show' + (venue.count === 1 ? '' : 's');
-      return '<a class="v-row" href="' + venuePath(venue) + '" aria-label="' + escapeHtml(venue.name + ' — ' + shows) + '"><div class="v-row__art art-prism g-other"></div>' +
+      return '<a class="v-row" href="' + venuePath(venue) + '"><div class="v-row__art art-prism g-other"></div>' +
         '<div class="v-row__body"><div class="v-row__name">' + escapeHtml(venue.name) + '</div><div class="v-row__meta">' + escapeHtml([venue.city, shows].filter(Boolean).join(' · ')) + '</div></div><span class="v-row__caret">›</span></a>';
     }).join('') + '</div>').join('');
 }

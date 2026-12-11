@@ -50,7 +50,7 @@
 
   // ---- Prism art fallback -------------------------------------------------
   // Branded no-art card: headliner, show name and date chip over a seeded
-  // Prism pair (.efb in site.css). Decorative; the card's aria-label carries it.
+  // Prism pair (.efb in site.css). Decorative; the card's own text names it.
   Drop.prismArt = function (event) {
     var art = el('div', 'art-prism efb efb-' + Drop.fallbackPair(event));
     art.setAttribute('aria-hidden', 'true');
@@ -90,8 +90,6 @@
     var a = el('a', 'wsc-card');
     a.href = Drop.eventPath(event);
     a.dataset.eventId = event.id;
-    // Name the card with what a sighted scan gets: title, when, where, price.
-    a.setAttribute('aria-label', [event.title, Drop.fmtDate(event.date, event.time_tbd), event.venue_name ? 'at ' + event.venue_name : '', Drop.fmtPrice(event.price_min, event.price_max)].filter(Boolean).join(', '));
 
     // Art chain: real event image → lineup-artist photo → prism block.
     var artCandidates = Drop.eventArtCandidates(event);
@@ -132,7 +130,6 @@
   Drop.venueCard = function (v) {
     var a = el('a', 'vcard');
     a.href = Drop.venuePath(v);
-    a.setAttribute('aria-label', esc(v.name) + ' — ' + v.count + ' upcoming shows');
     var art = el('div', 'vcard-art ' + (v.cls || 'g-other'));
     art.setAttribute('aria-hidden', 'true');
     art.appendChild(el('span', 'art-mark', (v.name || '•').charAt(0).toUpperCase()));
