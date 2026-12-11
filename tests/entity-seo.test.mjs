@@ -792,14 +792,13 @@ test('city page hero offers sign-up and app download before the show list', () =
 });
 
 test('every attribution source list on the site names the same sources', () => {
-  const lists = ['src/entity-seo.mjs', 'site.js', 'app/app.js'].map((file) => {
+  const lists = ['src/entity-seo.mjs', 'site.js', 'app/app.js', 'share-plan.html'].map((file) => {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     const block = text.match(/(?:ATTRIBUTION_SOURCES|sources) = new Set\(\[([^\]]*)\]/)[1];
     return [...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort().join(',');
   });
   assert.ok(lists[0].split(',').includes('upcoming_share'));
-  assert.equal(lists[1], lists[0]);
-  assert.equal(lists[2], lists[0]);
+  for (const list of lists.slice(1)) assert.equal(list, lists[0]);
 });
 
 test('event data gives a TBA-time show its calendar date, not the midnight-UTC placeholder', () => {

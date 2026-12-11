@@ -26,7 +26,7 @@
 <body>
 <!--email_off-->
   <main class="share-wrap">
-    <div class="share-glow" style="width:520px; height:520px; background:radial-gradient(circle,rgba(226,77,255,0.28),transparent 62%); top:-180px; right:-80px;"></div>
+    <div class="share-glow" aria-hidden="true" style="width:520px; height:520px; background:radial-gradient(circle,rgba(226,77,255,0.28),transparent 62%); top:-180px; right:-80px;"></div>
     <div style="position:relative; width:100%; max-width:440px;">
       <a class="share-mark" href="/"><span class="droplet" aria-hidden="true"></span>DROP</a>
 
@@ -41,20 +41,21 @@
           </div>
         </div>
         <div class="share-card__body">
-          <div style="font-family:var(--font-display); font-weight:700; font-size:var(--fs-lg); margin-bottom:var(--sp-md);">You received a Drop plan invitation</div>
+          <h1 style="font-family:var(--font-display); font-weight:700; font-size:var(--fs-lg); line-height:1.2; margin:0 0 var(--sp-md);">You received a Drop plan invitation</h1>
           <a class="btn btn--primary btn--block" id="plan-join" href="https://app.trydropapp.com/?mode=login">Join on Drop — it's free</a>
-          <a class="btn btn--ghost btn--block" style="margin-top:var(--sp-sm);" href="/download">Get the app</a>
+          <a class="btn btn--ghost btn--block" style="margin-top:var(--sp-sm);" data-app-download="plan" href="/download">Get the app</a>
         </div>
       </div>
     </div>
   </main>
 
   <script src="/data.js"></script>
+  <script src="/site.js"></script>
   <script>
     (function () {
       var p = new URLSearchParams(location.search);
       var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-      var sources = new Set(['creator','crew_invite','event_invite','event_share','friend_invite','invite_screen','plan_share','qr','recap_share','seen_history','show_memories','wrapped']);
+      var sources = new Set(['creator','crew_invite','event_invite','event_share','friend_invite','invite_screen','plan_share','qr','recap_share','seen_history','show_memories','upcoming_share','wrapped']);
       var match = location.pathname.match(/^\/plan\/([0-9a-f-]{36})(?:\/|$)/i);
       var planId = match && uuid.test(match[1]) ? match[1].toLowerCase() : '';
       var ref = uuid.test(p.get('ref') || '') ? p.get('ref').toLowerCase() : '';

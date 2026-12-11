@@ -22,6 +22,15 @@ for (const [ua, expected] of [
       for (const button of await buttons.all()) await expect(button, errors.join(' | ')).toHaveAttribute('href', expected);
       expect(errors).toEqual([]);
     });
+    test('plan invitation page sends Get the app to the device store', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ status:200, contentType:'text/css', body:'' }));
+      await page.goto('/share-plan.html');
+      await expect(page.locator('h1')).toHaveText('You received a Drop plan invitation');
+      await expect(page.getByRole('link', { name: 'Get the app' }), errors.join(' | ')).toHaveAttribute('href', expected.replace(/home/g, 'plan'));
+      expect(errors).toEqual([]);
+    });
   });
 }
 
