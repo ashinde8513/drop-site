@@ -447,6 +447,9 @@ export function countryOf(state) {
   return CA_PROVINCES.has(code) ? 'CA' : /^[A-Z]{2}$/.test(code) ? 'US' : undefined;
 }
 
+// TBA times are stored as a midnight-UTC placeholder: give search the calendar date alone.
+const ldDate = (value, timeTbd) => (timeTbd && /^\d{4}-\d{2}-\d{2}/.test(value || '') ? value.slice(0, 10) : value);
+
 // One MusicEvent shape for event pages and the shows listed on venue/artist pages.
 export function eventLd(event, { canonical = 'https://trydropapp.com' + eventPath(event), image, description } = {}) {
   const performers = (event.event_artists || []).map((entry) => entry.artists).filter(Boolean);
@@ -454,7 +457,7 @@ export function eventLd(event, { canonical = 'https://trydropapp.com' + eventPat
   const ticketUrl = safeHttpUrl(event.ticket_url);
   return {
     '@type': 'MusicEvent', name: event.title,
-    startDate: event.date, endDate: event.end_date && event.end_date !== event.date ? event.end_date : undefined,
+    startDate: ldDate(event.date, event.time_tbd), endDate: event.end_date && event.end_date !== event.date ? ldDate(event.end_date, event.time_tbd) : undefined,
     eventStatus: schemaEventStatus(event.lifecycle_status), eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url: canonical, image: art ? [art] : undefined, description,
     location: { '@type': 'Place', name: event.venue_name, address: { '@type': 'PostalAddress', streetAddress: event.venue_address || undefined, addressLocality: event.city, addressRegion: event.state, addressCountry: countryOf(event.state) } },
