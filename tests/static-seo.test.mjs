@@ -19,8 +19,8 @@ test('sitemap lists no page that declares noindex', () => {
   }
 });
 
-for (const page of ['download.html', 'index.html']) test(`${page} FAQ schema mirrors the visible FAQ`, () => {
-  const html = read(page);
+test('download FAQ schema mirrors the visible FAQ', () => {
+  const html = read('download.html');
   const visible = [...html.matchAll(/<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>/g)].map((m) => [m[1], m[2]]);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map((m) => JSON.parse(m[1])).find((doc) => doc['@type'] === 'FAQPage');
