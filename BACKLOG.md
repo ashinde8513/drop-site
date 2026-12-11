@@ -31,7 +31,7 @@ Prioritized follow-ups. Update when priorities/scope change (see AGENTS.md close
   App Store URL and offer are already present in SoftwareApplication metadata.
 
 > Design ideas to pull from: see `prism-tokens/DESIGN_RESOURCES.md` (refero / Aceternity / Componentry — reimplement natively, Prism-token, reduced-motion).
-- [ ] FAQ section on homepage — common AI-search queries ("is Drop free", "what cities does Drop cover", "when does Drop launch") currently unanswered anywhere on-site, so AI answer engines have nothing to cite.
+- [ ] FAQ section on homepage — common AI-search queries ("is Drop free", "what cities does Drop cover", "when does Drop launch") currently unanswered anywhere on-site, so AI answer engines have nothing to cite. 2026-12-11: five Q&As plus FAQPage data drafted (reusing the /download FAQ component), held for design QA in the "Website design prompt" project; draft patch: `docs/drafts/2026-12-11-home-faq.patch`.
 - [ ] Blog/content page (even 1-2 posts) — the site is 4 static pages with no long-form content for SEO/AI-SEO to index beyond the homepage.
 
 ## Later
