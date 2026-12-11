@@ -192,7 +192,6 @@
       function renderRow(v) {
         var row = D.el('a', 'v-row');
         row.href = D.venuePath(v);
-        row.setAttribute('aria-label', v.name + ' — ' + v.count + ' upcoming shows');
         row.appendChild(D.el('div', 'v-row__art art-prism ' + v.cls));
         var body = D.el('div', 'v-row__body');
         body.appendChild(D.el('div', 'v-row__name', v.name));
@@ -201,7 +200,7 @@
         row.appendChild(body);
         var badge = badgeFor(v);
         if (badge) row.appendChild(D.el('span', 'v-badge ' + badge.cls, badge.label));
-        row.appendChild(D.el('span', 'v-row__caret', '›'));
+        var caret = D.el('span', 'v-row__caret', '›'); caret.setAttribute('aria-hidden', 'true'); row.appendChild(caret);
         return row;
       }
 

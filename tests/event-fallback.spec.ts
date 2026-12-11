@@ -35,9 +35,9 @@ test('cards without art show the branded Prism fallback with headliner and title
   // no lineup: the title is the headliner and there is no subtitle
   await expect(card(BARE).locator('.efb__head')).toHaveText('Techno Tuesday at Fiction');
   await expect(card(BARE).locator('.efb__sub')).toHaveCount(0);
-  // decorative: hidden from AT, the card's own label still names the show
+  // decorative: hidden from AT, the card's visible text still names the show
   await expect(card(MERSIV).locator('.efb')).toHaveAttribute('aria-hidden', 'true');
-  await expect(card(MERSIV)).toHaveAttribute('aria-label', /Halloween Night: Mersiv \+ Friends/);
+  await expect(card(MERSIV)).toHaveAccessibleName(/Halloween Night: Mersiv \+ Friends/);
   // seeded pair is a pure function of the event id (djb2 % 8, same as the app)
   const pair = (id: string) => { let h = 0; for (const c of id) { h = (h << 5) - h + c.charCodeAt(0); h |= 0; } return Math.abs(h) % 8; };
   await expect(card(MERSIV).locator('.efb')).toHaveClass(new RegExp(`efb-${pair(MERSIV)}\\b`));
