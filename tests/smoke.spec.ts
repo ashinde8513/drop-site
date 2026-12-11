@@ -44,7 +44,7 @@ const PAGES = [
   { path: '/events.html', title: /EDM Shows, Raves & Festivals/ },
   { path: '/venues.html', title: /Venues/ },
   { path: '/artists.html', title: /Artists/ },
-  { path: '/promoters.html', title: /For Promoters/ },
+  { path: '/business.html', title: /Drop for Business/ },
   { path: '/about.html', title: /About/ },
   { path: '/download.html', title: /Download Drop for iPhone and Android/ },
   { path: '/privacy.html', title: /Drop/ },
@@ -97,8 +97,8 @@ const SOCIAL_PAGES = [
   '/genre.html',
   '/index.html',
   '/link.html',
+  '/business.html',
   '/privacy.html',
-  '/promoters.html',
   '/terms.html',
   '/venue.html',
   '/venues.html',
@@ -142,7 +142,7 @@ test.describe('website smoke', () => {
 
   test('discovery pages point to their sitemap URLs', async ({ page }) => {
     const sitemap = readFileSync('sitemap.xml', 'utf8');
-    for (const path of ['events', 'venues', 'artists', 'promoters', 'about', 'download']) {
+    for (const path of ['events', 'venues', 'artists', 'business', 'about', 'download']) {
       const canonical = `https://trydropapp.com/${path}`;
       expect(sitemap).toContain(`<loc>${canonical}</loc>`);
       await page.goto(`/${path}.html`);
@@ -751,15 +751,35 @@ test.describe('website smoke', () => {
     }
   });
 
-  test('nav parity: .wn browse links + Log in/Get started corner, no For Promoters', async ({ page }) => {
+  test('nav parity: .wn browse links + Log in/Get started corner, no For Business', async ({ page }) => {
     await page.goto('/index.html');
     for (const href of ['/events', '/venues', '/artists']) {
       await expect(page.locator(`nav.wn .wn__navlink[href="${href}"]`)).toHaveCount(1);
     }
-    await expect(page.locator('nav.wn a[href="/promoters"]')).toHaveCount(0);
-    await expect(page.locator('footer a[href="/promoters"]')).toHaveCount(1);
+    await expect(page.locator('nav.wn a[href="/business"]')).toHaveCount(0);
+    await expect(page.locator('footer a[href="/business"]')).toHaveCount(1);
     await expect(page.locator('nav.wn a[href="https://app.trydropapp.com/?mode=login"]').first()).toHaveCount(1);
     await expect(page.locator('nav.wn a[href="https://app.trydropapp.com/?mode=signup"]').first()).toHaveCount(1);
+  });
+
+  test('business page keeps partner routes, makes no overclaims, and old promoter links redirect', async ({ page }) => {
+    await page.goto('/business.html');
+    await expect(page.locator('h1')).toHaveText('Help filling the nights that need it.');
+    for (const href of ['https://app.trydropapp.com/?suggest=1', '/submit', '/send', 'https://app.trydropapp.com/?mode=login', '/artists',
+      'https://drive.google.com/drive/folders/1hHePplBi52U2YLATqqah4BeumFX10rg_', 'mailto:trydropapp@gmail.com?subject=Drop%20for%20Business']) {
+      await expect(page.locator(`main a[href="${href}"]`).first()).toHaveCount(1);
+    }
+    const html = readFileSync('business.html', 'utf8');
+    for (const claim of ['Reach the ravers who actually show up', 'sold-out floor', 'Reach ravers, not just followers', 'actually go out in your city', 'exclusive', '$', 'Cervantes',
+      // A634 D5 review: no venue follower-alert promise, no pilot-size claim, no ticket-link claim (some ticket links are affiliate links).
+      'hear from Drop', 'running this as a free pilot with', 'ticket link stays yours', 'touch your ticketing']) {
+      expect(html, claim).not.toContain(claim);
+    }
+    await expect(page.locator('main img, main picture, main video')).toHaveCount(0);
+    // The only follow-alert promise on the page is the artist one (artist new-show alerts exist today).
+    await expect(page.locator('main p, main li').filter({ hasText: /heads-up|alert/i })).toHaveCount(1);
+    await expect(page.locator('main section').filter({ hasText: 'Claim your artist page' }).getByText(/heads-up/)).toHaveCount(1);
+    expect(readFileSync('_redirects', 'utf8')).toMatch(/^\/promoters\s+\/business\s+301$/m);
   });
 
   test('download page uses official artwork and live App Store and Google Play destinations', async ({ page }) => {

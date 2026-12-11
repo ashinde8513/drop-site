@@ -7,7 +7,7 @@ export const EVENTS = {
   ticket_click: ['axs', 'dice', 'etix', 'eventbrite', 'seatgeek', 'seetickets', 'showclix', 'stubhub', 'ticketmaster', 'ticketsauce', 'ticketweb', 'tixr', 'other'],
   app_store_click: ['ios', 'android', 'web'],
 };
-export const SURFACES = ['home', 'events', 'event', 'venues', 'venue', 'artists', 'artist', 'city', 'genre', 'search', 'download', 'link', 'guides', 'about', 'promoters', 'creators', 'other'];
+export const SURFACES = ['home', 'events', 'event', 'venues', 'venue', 'artists', 'artist', 'city', 'genre', 'search', 'download', 'link', 'guides', 'about', 'promoters', 'business', 'creators', 'other'];
 
 export function validBeacon(pathname) {
   const parts = String(pathname).split('/').filter(Boolean);

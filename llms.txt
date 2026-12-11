@@ -20,7 +20,7 @@ Drop is built in Colorado by Resonance Ventures LLC. Primary site: https://trydr
 - [Events](https://trydropapp.com/events): browse live concerts, raves, festivals, and club nights by city, date, genre
 - [Venues](https://trydropapp.com/venues): browse concert venues, clubs, and festival grounds by city
 - [Artists](https://trydropapp.com/artists): browse artists with upcoming shows by city
-- [For Promoters](https://trydropapp.com/promoters): list an event free on Drop
+- [Drop for Business](https://trydropapp.com/business): free event listings and door tools for promoters, artist profile claims, and help filling slower nights for Denver venues
 - [About](https://trydropapp.com/about): who builds Drop, why it exists
 - [Download Drop for iPhone](https://apps.apple.com/us/app/drop-edm-events/id6790662825): App Store
 - [Download Drop for Android](https://play.google.com/store/apps/details?id=app.resonanceventures.drop): Google Play
