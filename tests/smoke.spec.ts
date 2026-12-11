@@ -909,6 +909,17 @@ test.describe('website smoke', () => {
     });
   });
 
+  test('invitees on the home page are told to create their account before getting the app', async ({ page }) => {
+    const ref = '11111111-1111-4111-8111-111111111111';
+    await page.goto(`/index.html?ref=${ref}&src=friend_invite`);
+    await expect(page.locator('.hero .hero-sub')).toHaveText(/Create your account here first .* then get the app and log in/);
+    await expect(page.locator('.hero .hero-cta a').first()).toHaveText('Create your account');
+    await page.goto('/index.html');
+    await expect(page.locator('.hero .hero-cta a').first()).toHaveText("Get started — it's free");
+    await page.goto('/index.html?ref=not-a-uuid');
+    await expect(page.locator('.hero .hero-cta a').first()).toHaveText("Get started — it's free");
+  });
+
   test('signed-in web preserves creator codes until compliant attribution and shows active badge', () => {
     const appScript = readFileSync(resolve('app/app.js'), 'utf8');
     const appTemplate = readFileSync(resolve('app/index.html'), 'utf8');

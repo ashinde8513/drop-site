@@ -593,6 +593,13 @@
     if (!uuid.test(ref)) ref = '';
     if (!ref) { source = ''; kind = ''; target = ''; }
     if (!validCreator && !ref && !source) return;
+    // App Store installs lose the invite, a web account keeps it: invitees on the home page are told to sign up here first.
+    var heroSub = ref && kind === 'signup' ? doc.querySelector('.hero .hero-sub') : null;
+    if (heroSub) {
+      heroSub.textContent = "You're invited to Drop. Create your account here first so the invite stays linked to you, then get the app and log in.";
+      var heroCta = doc.querySelector('.hero .hero-cta a[href^="https://app.trydropapp.com/?mode=signup"]');
+      if (heroCta) heroCta.textContent = 'Create your account';
+    }
     doc.querySelectorAll('a[href^="https://app.trydropapp.com/?mode=signup"]').forEach(function (link) {
       var url = new URL(link.href);
       if (validCreator) url.searchParams.set('creator', validCreator);
