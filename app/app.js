@@ -579,7 +579,8 @@
   var PENDING_REFERRAL_KEY = 'drop.pendingReferral';
   // Email of the signup this browser started; see confirmSignupEmail.
   var PENDING_SIGNUP_EMAIL_KEY = 'drop.pendingSignupEmail';
-  var SIGNUP_REFERRAL_RPC_ENABLED = window.__DROP_SIGNUP_REFERRAL_RPC_ENABLED__ === true;
+  // A633: on since the referral RPCs went live; setting the window flag to false switches it off (tests, rollback).
+  var SIGNUP_REFERRAL_RPC_ENABLED = window.__DROP_SIGNUP_REFERRAL_RPC_ENABLED__ !== false;
   var ATTRIBUTION_SOURCES = new Set([
     'creator','crew_invite','event_invite','event_share','friend_invite',
     'invite_screen','plan_share','qr','recap_share','seen_history',
