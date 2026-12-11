@@ -762,6 +762,10 @@ test.describe('website smoke', () => {
     await expect(page.locator('nav.wn a[href="https://app.trydropapp.com/?mode=signup"]').first()).toHaveCount(1);
   });
 
+  // Held back on /business until in-app giveaways ship in a store build (A634 D5), then restore in the venue section:
+  //   "To enter the giveaway, fans join Drop and follow your venue, so your following on Drop grows with every show we do together."
+  //   and the recap item "how many people entered;". Never promise venue follower alerts until venue alerts exist.
+  // Keep notes like this out of the served HTML: page source is public.
   test('business page keeps partner routes, makes no overclaims, and old promoter links redirect', async ({ page }) => {
     await page.goto('/business.html');
     await expect(page.locator('h1')).toHaveText('Help filling the nights that need it.');
@@ -776,6 +780,7 @@ test.describe('website smoke', () => {
       expect(html, claim).not.toContain(claim);
     }
     await expect(page.locator('main img, main picture, main video')).toHaveCount(0);
+    expect(html, 'no HTML comments in the business page source').not.toMatch(/<!--(?!\/?email_off)/);
     // The only follow-alert promise on the page is the artist one (artist new-show alerts exist today).
     await expect(page.locator('main p, main li').filter({ hasText: /heads-up|alert/i })).toHaveCount(1);
     await expect(page.locator('main section').filter({ hasText: 'Claim your artist page' }).getByText(/heads-up/)).toHaveCount(1);
