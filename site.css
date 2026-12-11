@@ -180,6 +180,8 @@ button { font: inherit; cursor: pointer; }
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 20px; flex-wrap: wrap;
 }
+/* The heading column shrinks (its text wraps) so "See all" never drops to its own line: on phones the font swap otherwise toggled that wrap and moved the rail below (city CLS 0.265). */
+.section-head--row > :first-child { flex: 1 1 0; min-width: 0; }
 .link-more {
   font-family: var(--font-display); font-weight: 600; font-size: 14px;
   color: var(--brand-cyan); white-space: nowrap; padding: 6px 2px;
