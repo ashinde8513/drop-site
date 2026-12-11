@@ -8,7 +8,7 @@ import {
   artistPath, escapeHtml, eventAvailabilityText, eventPath, eventView, indexableEntities,
   isIndexableArtist, isIndexableEvent, isIndexableVenue, renderTemplate, routeId,
   safeAttributionQuery, schemaEventStatus, schemaOfferAvailability, sitemapXml, slugify,
-  ticketActionText, venuePath, redirectResponse, plainText, clipText, eventTitle, countryOf, getArtist, sitemapEntities, venueDirectoryHtml, withVenueDirectory,
+  ticketActionText, venuePath, redirectResponse, eventLd, plainText, clipText, eventTitle, countryOf, getArtist, sitemapEntities, venueDirectoryHtml, withVenueDirectory,
 } from '../src/entity-seo.mjs';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -800,4 +800,12 @@ test('every attribution source list on the site names the same sources', () => {
   assert.ok(lists[0].split(',').includes('upcoming_share'));
   assert.equal(lists[1], lists[0]);
   assert.equal(lists[2], lists[0]);
+});
+
+test('event data gives a TBA-time show its calendar date, not the midnight-UTC placeholder', () => {
+  const tba = eventLd(catalogEvent({ date: '2026-12-11T00:00:00+00:00', end_date: '2026-12-13T00:00:00+00:00', time_tbd: true, timezone: 'America/New_York' }));
+  assert.equal(tba.startDate, '2026-12-11');
+  assert.equal(tba.endDate, '2026-12-13');
+  const timed = eventLd(catalogEvent({ date: '2026-09-01T02:00:00Z', time_tbd: false }));
+  assert.equal(timed.startDate, '2026-09-01T02:00:00Z');
 });

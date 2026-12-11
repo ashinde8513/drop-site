@@ -226,7 +226,7 @@
           '@type': 'MusicEvent',
           name: ev.title,
           url: 'https://trydropapp.com' + D.eventPath(ev),
-          startDate: ev.date,
+          startDate: ev.time_tbd && ev.date ? String(ev.date).slice(0, 10) : ev.date, // TBA = midnight-UTC placeholder
           eventStatus: D.schemaEventStatus(ev.lifecycle_status),
           location: {
             '@type': 'Place',
