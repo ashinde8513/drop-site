@@ -583,7 +583,7 @@
   var ATTRIBUTION_SOURCES = new Set([
     'creator','crew_invite','event_invite','event_share','friend_invite',
     'invite_screen','plan_share','qr','recap_share','seen_history',
-    'show_memories','wrapped'
+    'show_memories','upcoming_share','wrapped'
   ]);
   // Settings toggle key -> notification_prefs column (labels stay in settingsToggles).
   var PREF_COLS = { reminders:'show_reminders', sales:'sale_alerts', comments:'comment_alerts', plans:'plan_messages' };

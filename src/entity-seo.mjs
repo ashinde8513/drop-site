@@ -30,7 +30,7 @@ export function routeId(value) {
 const ATTRIBUTION_SOURCES = new Set([
   'creator', 'crew_invite', 'event_invite', 'event_share', 'friend_invite',
   'invite_screen', 'plan_share', 'qr', 'recap_share', 'seen_history',
-  'show_memories', 'wrapped',
+  'show_memories', 'upcoming_share', 'wrapped',
 ]);
 
 export function safeAttributionQuery(value) {
@@ -39,8 +39,10 @@ export function safeAttributionQuery(value) {
   catch { return ''; }
   const safe = new URLSearchParams();
   const ref = routeId([params.get('ref')]);
+  const inv = routeId([params.get('inv')]);
   const source = params.get('src');
   if (ref) safe.set('ref', ref);
+  if (inv) safe.set('inv', inv);
   if (ATTRIBUTION_SOURCES.has(source)) safe.set('src', source);
   const query = safe.toString();
   return query ? '?' + query : '';

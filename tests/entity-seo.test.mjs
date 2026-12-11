@@ -70,6 +70,12 @@ test('canonical redirects preserve only validated attribution query fields', () 
     `?ref=${id2}&src=event_share`,
   );
   assert.equal(safeAttributionQuery('https://trydropapp.com/event/x?ref=bad&src=campaign'), '');
+  // Invite links keep their invite id, and every link source the app sends survives.
+  assert.equal(
+    safeAttributionQuery(`https://trydropapp.com/event/${id}?ref=${id2}&inv=${venueId}&src=upcoming_share`),
+    `?ref=${id2}&inv=${venueId}&src=upcoming_share`,
+  );
+  assert.equal(safeAttributionQuery(`https://trydropapp.com/?ref=${id2}&inv=not-a-uuid`), `?ref=${id2}`);
   assert.equal(
     redirectResponse(`/event/${id}/main-event`, `https://trydropapp.com/event/${id}?ref=${id2}&src=crew_invite&token=secret`).headers.get('location'),
     `/event/${id}/main-event?ref=${id2}&src=crew_invite`,
@@ -783,4 +789,15 @@ test('city page hero offers sign-up and app download before the show list', () =
   const hero = html.slice(html.indexOf('<h1'), html.indexOf('rail-city-weekend'));
   assert.match(hero, /class="btn btn--primary" href="https:\/\/app\.trydropapp\.com\/\?mode=signup"/);
   assert.match(hero, /data-app-download="city" href="\/download"/);
+});
+
+test('every attribution source list on the site names the same sources', () => {
+  const lists = ['src/entity-seo.mjs', 'site.js', 'app/app.js'].map((file) => {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const block = text.match(/(?:ATTRIBUTION_SOURCES|sources) = new Set\(\[([^\]]*)\]/)[1];
+    return [...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort().join(',');
+  });
+  assert.ok(lists[0].split(',').includes('upcoming_share'));
+  assert.equal(lists[1], lists[0]);
+  assert.equal(lists[2], lists[0]);
 });
