@@ -7,6 +7,7 @@
           { "/": "/event/*", "comment": "Event detail deep link / share target" },
           { "/": "/plan/*", "comment": "Plan detail deep link / share target" },
           { "/": "/reset-password", "comment": "Password recovery callback" },
+          { "/": "/auth/confirm", "comment": "Signup email confirmation (opens the app)" },
           { "/": "/", "comment": "Generic invite/signup link (root)" }
         ]
       }
