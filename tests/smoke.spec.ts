@@ -41,7 +41,7 @@ function trackPageErrors(page: Page): string[] {
 
 const PAGES = [
   { path: '/index.html', title: /Discover live shows near you/ },
-  { path: '/events.html', title: /Shows near you/ },
+  { path: '/events.html', title: /EDM Shows, Raves & Festivals/ },
   { path: '/venues.html', title: /Venues/ },
   { path: '/artists.html', title: /Artists/ },
   { path: '/promoters.html', title: /For Promoters/ },

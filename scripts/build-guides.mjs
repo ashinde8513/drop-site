@@ -15,7 +15,7 @@ const slugId = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$
 export function parseGuide(md) {
   const fm = md.match(/^---\n([\s\S]*?)\n---\n/);
   if (!fm) throw new Error('missing frontmatter');
-  const meta = Object.fromEntries(fm[1].split('\n').map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+  const meta = Object.fromEntries(fm[1].split('\n').map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim().replace(/^(["'])(.*)\1$/, '$2')]));
   for (const key of ['title', 'meta_description', 'slug', 'last_verified']) if (!meta[key]) throw new Error('missing ' + key);
   return { meta, body: md.slice(fm[0].length) };
 }
