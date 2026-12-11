@@ -581,7 +581,7 @@
     var creator = String(params.get('creator') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     var ref = params.get('ref') || '';
     var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    var sources = new Set(['creator','crew_invite','event_invite','event_share','friend_invite','invite_screen','plan_share','qr','recap_share','seen_history','show_memories','wrapped']);
+    var sources = new Set(['creator','crew_invite','event_invite','event_share','friend_invite','invite_screen','plan_share','qr','recap_share','seen_history','show_memories','upcoming_share','wrapped']);
     var validCreator = /^[A-Z0-9]{4,24}$/.test(creator) ? creator : '';
     var source = validCreator ? 'creator' : (sources.has(params.get('src')) ? params.get('src') : '');
     var route = location.pathname.match(/^\/(event|plan)\/([0-9a-f-]{36})(?:\/|$)/i);
