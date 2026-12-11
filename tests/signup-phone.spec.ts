@@ -116,9 +116,9 @@ const FAKE_SUPABASE = String.raw`
 
 async function installFakeSupabase(page: Page, config: Record<string, unknown> = {}) {
   await page.addInitScript((value) => { (window as any).__dropFakeConfig = value; }, config);
-  await page.addInitScript((enabled) => {
-    if (enabled) (window as any).__DROP_SIGNUP_REFERRAL_RPC_ENABLED__ = true;
-  }, config.signupReferralRpcEnabled === true);
+  await page.addInitScript((disabled) => {
+    if (disabled) (window as any).__DROP_SIGNUP_REFERRAL_RPC_ENABLED__ = false;
+  }, config.signupReferralRpcEnabled === false);
   await page.route('**/vendor/supabase.js', (route) => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
@@ -187,13 +187,14 @@ test.describe('phone signup behavior', () => {
     });
   });
 
-  test('default-off referral capability preserves eligible first touch without calling its RPC', async ({ page }) => {
+  test('switched-off referral capability preserves eligible first touch without calling its RPC', async ({ page }) => {
     const referral = {
       ref:'22222222-2222-4222-8222-222222222222', source:'friend_invite',
       kind:'signup', target:null, capturedAt:Date.now(),
     };
     await page.addInitScript((value) => localStorage.setItem('drop.pendingReferral', JSON.stringify(value)), referral);
     await installFakeSupabase(page, {
+      signupReferralRpcEnabled:false,
       session:true,
       complianceComplete:true,
       createdAt:new Date(referral.capturedAt + 1000).toISOString(),
@@ -282,13 +283,14 @@ test.describe('phone signup behavior', () => {
     }
   });
 
-  test('default-off referral capability never binds an invite', async ({ page }) => {
+  test('switched-off referral capability never binds an invite', async ({ page }) => {
     const referral = {
       ref:'22222222-2222-4222-8222-222222222222', source:'friend_invite', kind:'signup', target:null,
       inviteId:'44444444-4444-4444-8444-444444444444', capturedAt:Date.now(),
     };
     await page.addInitScript((value) => localStorage.setItem('drop.pendingReferral', JSON.stringify(value)), referral);
     await installFakeSupabase(page, {
+      signupReferralRpcEnabled:false,
       session:true, complianceComplete:true, createdAt:new Date(referral.capturedAt + 1000).toISOString(),
     });
     await page.goto('/app/index.html');
