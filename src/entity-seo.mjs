@@ -281,7 +281,7 @@ export function venueDirectoryHtml(venues) {
     list.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).map((venue) => {
       const shows = venue.count + ' upcoming show' + (venue.count === 1 ? '' : 's');
       return '<a class="v-row" href="' + venuePath(venue) + '"><div class="v-row__art art-prism g-other"></div>' +
-        '<div class="v-row__body"><div class="v-row__name">' + escapeHtml(venue.name) + '</div><div class="v-row__meta">' + escapeHtml([venue.city, shows].filter(Boolean).join(' · ')) + '</div></div><span class="v-row__caret">›</span></a>';
+        '<div class="v-row__body"><div class="v-row__name">' + escapeHtml(venue.name) + '</div><div class="v-row__meta">' + escapeHtml([venue.city, shows].filter(Boolean).join(' · ')) + '</div></div><span class="v-row__caret" aria-hidden="true">›</span></a>';
     }).join('') + '</div>').join('');
 }
 

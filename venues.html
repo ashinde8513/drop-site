@@ -200,7 +200,7 @@
         row.appendChild(body);
         var badge = badgeFor(v);
         if (badge) row.appendChild(D.el('span', 'v-badge ' + badge.cls, badge.label));
-        row.appendChild(D.el('span', 'v-row__caret', '›'));
+        var caret = D.el('span', 'v-row__caret', '›'); caret.setAttribute('aria-hidden', 'true'); row.appendChild(caret);
         return row;
       }
 
