@@ -93,6 +93,7 @@ const FAKE_SUPABASE = String.raw`
         if (typeof config.phoneEnforcementEnabled === 'boolean') status.phone_enforcement_enabled = config.phoneEnforcementEnabled;
         return result(status);
       }
+      if (name === 'bind_invite_signup') return result(config.bindInviteResult || 'recorded');
       if (name === 'record_signup_referral') return config.failSignupReferral
         ? result(null, { message:'Referral RPC unavailable' })
         : result('recorded');
@@ -163,7 +164,8 @@ test.describe('phone signup behavior', () => {
     const ref = '22222222-2222-4222-8222-222222222222';
     const target = '33333333-3333-4333-8333-333333333333';
     await installFakeSupabase(page, { session:false });
-    await page.goto(`/app/index.html?mode=signup&ref=${ref}&src=event_share&kind=event&target=${target}`);
+    const inv = '44444444-4444-4444-8444-444444444444';
+    await page.goto(`/app/index.html?mode=signup&ref=${ref}&src=event_share&kind=event&target=${target}&inv=${inv}`);
     await page.getByPlaceholder('username').fill('attributed');
     await page.locator('#signup-email').fill('attributed@example.com');
     await page.locator('#signup-dob').fill('1995-04-12');
@@ -181,7 +183,7 @@ test.describe('phone signup behavior', () => {
     expect(signup.input.options.data).not.toHaveProperty('referral_target');
     const callback = new URL(signup.input.options.emailRedirectTo);
     expect(Object.fromEntries(callback.searchParams)).toMatchObject({
-      mode:'signup-complete', ref, src:'event_share', kind:'event', target,
+      mode:'signup-complete', ref, src:'event_share', kind:'event', target, inv,
     });
   });
 
@@ -251,6 +253,51 @@ test.describe('phone signup behavior', () => {
     )).toBe(true);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('drop.pendingReferral') || 'null')))
       .toMatchObject(referral);
+  });
+
+  test('an invite link binds its invite first and keeps the plain referral as the fallback', async ({ page }) => {
+    const ref = '22222222-2222-4222-8222-222222222222';
+    const inv = '44444444-4444-4444-8444-444444444444';
+    await installFakeSupabase(page, { session:false });
+    await page.goto(`/app/index.html?mode=signup&ref=${ref}&src=friend_invite&kind=signup&inv=${inv.toUpperCase()}`);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('drop.pendingReferral') || 'null')?.inviteId)).toBe(inv);
+
+    for (const [bindInviteResult, expected] of [
+      ['recorded', [['bind_invite_signup', { p_invite:inv }]]],
+      ['ineligible', [['bind_invite_signup', { p_invite:inv }], ['record_signup_referral', { p_referrer:ref, p_kind:'signup', p_target:null, p_source:'friend_invite' }]]],
+    ] as const) {
+      const referral = { ref, source:'friend_invite', kind:'signup', target:null, inviteId:inv, capturedAt:Date.now() };
+      const fresh = await page.context().newPage();
+      await fresh.addInitScript((value) => localStorage.setItem('drop.pendingReferral', JSON.stringify(value)), referral);
+      await installFakeSupabase(fresh, {
+        session:true, complianceComplete:true, signupReferralRpcEnabled:true, bindInviteResult,
+        createdAt:new Date(referral.capturedAt + 1000).toISOString(),
+      });
+      await fresh.goto('/app/index.html');
+      await expect.poll(() => fresh.evaluate(() => localStorage.getItem('drop.pendingReferral'))).toBeNull();
+      expect(await fresh.evaluate(() => (window as any).__dropFake.calls
+        .filter((call: any) => call.name === 'bind_invite_signup' || call.name === 'record_signup_referral')
+        .map((call: any) => [call.name, call.args]))).toEqual(expected);
+      await fresh.close();
+    }
+  });
+
+  test('default-off referral capability never binds an invite', async ({ page }) => {
+    const referral = {
+      ref:'22222222-2222-4222-8222-222222222222', source:'friend_invite', kind:'signup', target:null,
+      inviteId:'44444444-4444-4444-8444-444444444444', capturedAt:Date.now(),
+    };
+    await page.addInitScript((value) => localStorage.setItem('drop.pendingReferral', JSON.stringify(value)), referral);
+    await installFakeSupabase(page, {
+      session:true, complianceComplete:true, createdAt:new Date(referral.capturedAt + 1000).toISOString(),
+    });
+    await page.goto('/app/index.html');
+    await expect.poll(() => page.evaluate(() =>
+      (window as any).__dropFake.calls.some((call: any) => call.name === 'signup_compliance_status')
+    )).toBe(true);
+    expect(await page.evaluate(() =>
+      (window as any).__dropFake.calls.some((call: any) => call.name === 'bind_invite_signup' || call.name === 'record_signup_referral')
+    )).toBe(false);
   });
 
   test('an account created before the invite open is never credited as a signup referral', async ({ page }) => {

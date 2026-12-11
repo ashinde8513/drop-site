@@ -588,6 +588,7 @@
     if ((kind === 'event' || kind === 'plan') && !uuid.test(target || '')) { kind = ''; target = ''; }
     if (kind === 'signup') target = '';
     if (!uuid.test(ref)) ref = '';
+    var inv = ref && uuid.test(params.get('inv') || '') ? params.get('inv').toLowerCase() : '';
     if (!ref) { source = ''; kind = ''; target = ''; }
     if (!validCreator && !ref && !source) return;
     doc.querySelectorAll('a[href^="https://app.trydropapp.com/?mode=signup"]').forEach(function (link) {
@@ -597,6 +598,7 @@
       if (source) url.searchParams.set('src', source);
       if (ref && kind) url.searchParams.set('kind', kind);
       if (target) url.searchParams.set('target', target);
+      if (inv) url.searchParams.set('inv', inv);
       link.href = url.toString();
     });
   }
