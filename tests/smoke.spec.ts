@@ -770,10 +770,15 @@ test.describe('website smoke', () => {
       await expect(page.locator(`main a[href="${href}"]`).first()).toHaveCount(1);
     }
     const html = readFileSync('business.html', 'utf8');
-    for (const claim of ['Reach the ravers who actually show up', 'sold-out floor', 'Reach ravers, not just followers', 'actually go out in your city', 'exclusive', '$', 'Cervantes']) {
+    for (const claim of ['Reach the ravers who actually show up', 'sold-out floor', 'Reach ravers, not just followers', 'actually go out in your city', 'exclusive', '$', 'Cervantes',
+      // A634 D5 review: no venue follower-alert promise, no pilot-size claim, no ticket-link claim (some ticket links are affiliate links).
+      'hear from Drop', 'running this as a free pilot with', 'ticket link stays yours', 'touch your ticketing']) {
       expect(html, claim).not.toContain(claim);
     }
     await expect(page.locator('main img, main picture, main video')).toHaveCount(0);
+    // The only follow-alert promise on the page is the artist one (artist new-show alerts exist today).
+    await expect(page.locator('main p, main li').filter({ hasText: /heads-up|alert/i })).toHaveCount(1);
+    await expect(page.locator('main section').filter({ hasText: 'Claim your artist page' }).getByText(/heads-up/)).toHaveCount(1);
     expect(readFileSync('_redirects', 'utf8')).toMatch(/^\/promoters\s+\/business\s+301$/m);
   });
 
