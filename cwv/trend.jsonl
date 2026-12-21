@@ -438,3 +438,43 @@
 {"when":"2026-12-14T14:13:00.236Z","url":"/privacy","mode":"applied","perf":89,"lcp_ms":1575,"cls":0.209,"fcp_ms":1575,"tbt_ms":0,"inp_ms":null}
 {"when":"2026-12-14T14:13:00.236Z","url":"https://app.trydropapp.com/","mode":"simulated","perf":36,"lcp_ms":17720,"cls":0.243,"fcp_ms":3049,"tbt_ms":910,"inp_ms":null}
 {"when":"2026-12-14T14:13:00.236Z","url":"https://app.trydropapp.com/","mode":"applied","perf":36,"lcp_ms":24308,"cls":0.243,"fcp_ms":1985,"tbt_ms":1173,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/","mode":"simulated","perf":50,"lcp_ms":6637,"cls":0.242,"fcp_ms":1024,"tbt_ms":556,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/","mode":"applied","error":"Command failed: npx --yes lighthouse@13.5.0 https://trydropapp.com/ --only-categories=performance --form-factor=mobile --chrome-flags=--headless=new --output=js"}
+{"when":"2026-12-21T14:09:44.086Z","url":"/events","mode":"simulated","perf":89,"lcp_ms":3362,"cls":0.103,"fcp_ms":1514,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/events","mode":"applied","perf":96,"lcp_ms":2569,"cls":0.039,"fcp_ms":1613,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/venues","mode":"simulated","perf":91,"lcp_ms":2968,"cls":0.001,"fcp_ms":1681,"tbt_ms":61,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/venues","mode":"applied","perf":94,"lcp_ms":2584,"cls":0.035,"fcp_ms":1514,"tbt_ms":166,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/artists","mode":"simulated","error":"Command failed: npx --yes lighthouse@13.5.0 https://trydropapp.com/artists --only-categories=performance --form-factor=mobile --chrome-flags=--headless=new --ou"}
+{"when":"2026-12-21T14:09:44.086Z","url":"/artists","mode":"applied","perf":95,"lcp_ms":1571,"cls":0.003,"fcp_ms":1571,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/download","mode":"simulated","perf":100,"lcp_ms":1685,"cls":0,"fcp_ms":1326,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/download","mode":"applied","perf":97,"lcp_ms":2548,"cls":0.034,"fcp_ms":1662,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/link","mode":"simulated","perf":93,"lcp_ms":2509,"cls":0.062,"fcp_ms":2509,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/link","mode":"applied","perf":99,"lcp_ms":1451,"cls":0.039,"fcp_ms":1451,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/about","mode":"simulated","perf":99,"lcp_ms":1653,"cls":0.001,"fcp_ms":1494,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/about","mode":"applied","perf":99,"lcp_ms":1571,"cls":0.001,"fcp_ms":1571,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/guides","mode":"simulated","perf":94,"lcp_ms":2507,"cls":0.015,"fcp_ms":2507,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/guides","mode":"applied","perf":99,"lcp_ms":1580,"cls":0.048,"fcp_ms":1580,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=Denver","mode":"simulated","error":"Command failed: npx --yes lighthouse@13.5.0 https://trydropapp.com/city?city=Denver --only-categories=performance --form-factor=mobile --chrome-flags=--headless"}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=Denver","mode":"applied","perf":74,"lcp_ms":6703,"cls":0.094,"fcp_ms":1587,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=Las%20Vegas","mode":"simulated","perf":87,"lcp_ms":3482,"cls":0,"fcp_ms":2524,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=Las%20Vegas","mode":"applied","perf":83,"lcp_ms":4670,"cls":0.035,"fcp_ms":1587,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=San%20Francisco","mode":"simulated","perf":82,"lcp_ms":4702,"cls":0,"fcp_ms":1677,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=San%20Francisco","mode":"applied","perf":83,"lcp_ms":4574,"cls":0.035,"fcp_ms":1547,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=Los%20Angeles","mode":"simulated","perf":80,"lcp_ms":5186,"cls":0,"fcp_ms":1600,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/city?city=Los%20Angeles","mode":"applied","perf":75,"lcp_ms":7683,"cls":0.035,"fcp_ms":1560,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/genre?genre=House","mode":"simulated","perf":76,"lcp_ms":7462,"cls":0.021,"fcp_ms":1464,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/genre?genre=House","mode":"applied","perf":73,"lcp_ms":15273,"cls":0.081,"fcp_ms":1591,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/events?when=weekend&city=Denver","mode":"simulated","perf":96,"lcp_ms":1839,"cls":0.09,"fcp_ms":1800,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/events?when=weekend&city=Denver","mode":"applied","perf":99,"lcp_ms":1609,"cls":0.04,"fcp_ms":1609,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/events?festival=1","mode":"simulated","perf":90,"lcp_ms":3471,"cls":0.067,"fcp_ms":1797,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/events?festival=1","mode":"applied","perf":93,"lcp_ms":2665,"cls":0.104,"fcp_ms":1590,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/search?q=red%20rocks","mode":"simulated","perf":99,"lcp_ms":1631,"cls":0.022,"fcp_ms":1471,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/search?q=red%20rocks","mode":"applied","perf":96,"lcp_ms":2425,"cls":0.069,"fcp_ms":1559,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/guides/red-rocks-edm-guide","mode":"simulated","perf":99,"lcp_ms":1616,"cls":0.018,"fcp_ms":1457,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/guides/red-rocks-edm-guide","mode":"applied","perf":98,"lcp_ms":1588,"cls":0.065,"fcp_ms":1588,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/guides/first-rave-guide","mode":"simulated","perf":99,"lcp_ms":1655,"cls":0.021,"fcp_ms":1491,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/guides/first-rave-guide","mode":"applied","perf":99,"lcp_ms":1594,"cls":0.001,"fcp_ms":1594,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/privacy","mode":"simulated","perf":94,"lcp_ms":1621,"cls":0.143,"fcp_ms":1461,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"/privacy","mode":"applied","perf":89,"lcp_ms":1596,"cls":0.209,"fcp_ms":1596,"tbt_ms":0,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"https://app.trydropapp.com/","mode":"simulated","perf":43,"lcp_ms":17503,"cls":0.243,"fcp_ms":2841,"tbt_ms":585,"inp_ms":null}
+{"when":"2026-12-21T14:09:44.086Z","url":"https://app.trydropapp.com/","mode":"applied","perf":59,"lcp_ms":22049,"cls":0.243,"fcp_ms":1991,"tbt_ms":140,"inp_ms":null}
