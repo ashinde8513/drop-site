@@ -1561,7 +1561,19 @@ class Component extends DCLogic {
       this.setState(s=>({ eventSocial:{...s.eventSocial, [id]: going} }));
     });
   }
-  setState(update, cb){ super.setState(update, cb); this.syncEventSocial(); this.syncOffers(); this.syncCrew(); }
+  setState(update, cb){ super.setState(update, cb); this.syncEventSocial(); this.syncOffers(); this.syncCrew(); this.syncDetail(); }
+  // Lists leave out cancelled/postponed shows, so one opened from My Shows or a
+  // profile is fetched by id.
+  syncDetail(){
+    const st = this.state, id = st.activeId;
+    if (st.screen !== 'event') { this._detailKey = null; return; }
+    if (this._detailKey === id || !Drop || !Drop.fetchEvent || !ATTRIBUTION_UUID.test(String(id || ''))) return;
+    if ((st.eventDetailRow && st.eventDetailRow.id === id) || (st.realEvents || []).some(r=>r.id === id)) return;
+    this._detailKey = id;
+    Drop.fetchEvent(id).then(row=>{
+      if (this.state.activeId === id) this.setState({ eventDetailRow: row });
+    }, ()=>{ if (this.state.activeId === id) this.flash('This event is no longer available'); });
+  }
   // ===== Recap composer (spec 05) — photos never leave the browser (A52) =====
   openRecap(ev){
     (this.state.rcPhotos || []).forEach(p=>p.url && URL.revokeObjectURL(p.url));
@@ -2283,6 +2295,7 @@ class Component extends DCLogic {
     let q = supa.from('events')
       .select('id,title,date,venue_name,city')
       .eq('status', 'published')
+      .eq('lifecycle_status', 'scheduled')
       .lt('date', nowIso)
       .order('date', { ascending:false })
       .limit(30);
@@ -2834,8 +2847,12 @@ class Component extends DCLogic {
     };
     const eventRows = (s.realEvents||[]).slice();
     if (s.eventDetailRow && !eventRows.some(row=>row.id===s.eventDetailRow.id)) eventRows.push(s.eventDetailRow);
-    const events = eventRows.map(mapRealEvent).map(decorate);
-    const ae = events.find(e=>e.id===s.activeId) || events[0] || {
+    const calledOff = r => !!r && (r.lifecycle_status === 'cancelled' || r.lifecycle_status === 'postponed');
+    const events = eventRows.filter(r=>!calledOff(r)).map(mapRealEvent).map(decorate);
+    const aeRow = eventRows.find(r=>r.id===s.activeId);
+    const aeCallOff = calledOff(aeRow) ? Drop.eventAvailabilityText(aeRow) : '';
+    // Never stand in another show: RSVP and save act on ae.id.
+    const ae = aeRow ? decorate(mapRealEvent(aeRow)) : {
       id:null, title:'', venue:'', venueCity:'', dateShort:'', dateLong:'', price:'See tickets', genre:'',
       grad:EVENT_GRADS[0], gradStyle:'background-image:'+EVENT_GRADS[0], friends:0, goingCount:'—', interestedCount:'—',
       presaleLive:false, presaleCode:'', lineup:[], lineupArtists:[], city:'',
@@ -4242,8 +4259,11 @@ class Component extends DCLogic {
       tkCanExpand: tkHasRows && tkRows.length > 3, tkExpandedAttr: tkExpanded ? 'true' : 'false',
       tkMoreLabel: tkExpanded ? 'Show fewer' : 'Show all ' + tkRows.length + ' sellers',
       tkSeatGeek: tkHasRows && tkRows.some(r=>r.seatgeek),
-      tkHasBuy: !!tkTarget, tkBuyUrl: tkTarget ? tkTarget.url : '', tkBuyLabel: tkTarget ? tkTarget.seller : '',
-      tkHasSheet: !!tkTarget && tkRows.length > 1, tkSellersLabel: 'Choose a seller, ' + tkRows.length + ' listed',
+      aeCallOff, aeOpen: !aeCallOff,
+      // An existing RSVP on a called-off show can still be removed.
+      aeCanRsvp: !aeCallOff || !!aeSt,
+      tkHasBuy: !aeCallOff && !!tkTarget, tkBuyUrl: tkTarget ? tkTarget.url : '', tkBuyLabel: tkTarget ? tkTarget.seller : '',
+      tkHasSheet: !aeCallOff && !!tkTarget && tkRows.length > 1, tkSellersLabel: 'Choose a seller, ' + tkRows.length + ' listed',
       tkSheetOpen, tkSheetRows: tkSheetOpen ? tkRows.map(tkRowVm('tksrow-')) : [],
       descCls: s.descClamped?'is-clamped':'', descToggle: s.descClamped?'Read more':'Show less',
       aeGoingCls: 'wsc__act'+(aeSt==='going'?' is-going':''),

@@ -181,7 +181,7 @@ export async function getNextShows(event, limit = 6) {
   try {
     const rows = await rest('events', {
       select: 'id,title,date,timezone,time_tbd,venue_id,venue_name,venue_address,city,state',
-      status: 'eq.published', city: 'ilike.' + event.city, date: 'gte.' + event.date, id: 'neq.' + event.id,
+      status: 'eq.published', lifecycle_status: 'eq.scheduled', city: 'ilike.' + event.city, date: 'gte.' + event.date, id: 'neq.' + event.id,
       order: 'date.asc,id.asc', limit: limit * 2,
     });
     return rows.filter(isIndexableEvent).slice(0, limit);
@@ -193,6 +193,7 @@ export async function getVenue(id) {
     select: EVENT_SELECT,
     venue_id: 'eq.' + id,
     status: 'eq.published',
+    lifecycle_status: 'eq.scheduled',
     or: upcomingFilter(),
     order: 'date.asc',
     limit: 1000,
@@ -216,6 +217,7 @@ export async function getArtist(id) {
       select: 'events!inner(' + EVENT_SELECT + ')',
       artist_id: 'eq.' + id,
       'events.status': 'eq.published',
+      'events.lifecycle_status': 'eq.scheduled',
       'events.or': upcomingFilter(),
       'events.event_artists.artist_id': 'eq.' + id,
       order: 'events(date).asc,events(id).asc',
@@ -295,6 +297,7 @@ export async function getEntityUrls() {
     const page = await rest('events', {
       select: 'id,title,date,is_festival,venue_id,venue_name,venue_address,city,state,created_at,event_artists(artists(id,name,genres,image_url,website_url))',
       status: 'eq.published',
+      lifecycle_status: 'eq.scheduled',
       or: upcomingFilter(),
       order: 'date.asc,id.asc',
       limit: 1000,

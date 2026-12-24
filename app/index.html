@@ -553,6 +553,7 @@
               <div class="wsc__date" style="font-size:var(--fs-sm);">{{ ae.dateShort }}</div>
               <h1 style="font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4vw,44px);letter-spacing:var(--tr-tight);line-height:1.05;margin:6px 0 8px;">{{ ae.title }}</h1>
               <div style="color:var(--text-secondary);font-size:var(--fs-md);">{{ ae.venueCity }}</div>
+              <sc-if value="{{ aeCallOff }}"><p role="status" style="margin:var(--sp-sm) 0 0;font-weight:700;color:var(--gold);">{{ aeCallOff }}</p></sc-if>
             </div>
           </div>
 
@@ -565,12 +566,15 @@
           </div>
 
           <!-- actions: Going/Interested stay secondary so the ticket button is the one primary -->
+          <sc-if value="{{ aeCanRsvp }}">
           <div class="ed-actions">
             <button type="button" class="{{ aeGoingCls }}" onClick="{{ aeGoing }}">✓ Going</button>
             <button type="button" class="{{ aeInterestedCls }}" onClick="{{ aeInterested }}">{{ aeInterestedGlyph }} Interested</button>
           </div>
+          </sc-if>
 
           <!-- Tickets card (design spec 01): one radiogroup of sellers, one primary. Desktop CSS lifts it into the sticky right column. -->
+          <sc-if value="{{ aeOpen }}">
           <section class="tk" aria-labelledby="tk-title" aria-busy="{{ tkBusy }}">
             <h2 class="{{ tkTitleCls }}" id="tk-title">Tickets</h2>
             <sc-if value="{{ tkLoading }}">
@@ -618,6 +622,7 @@
               <p class="tk__foot">Prices are what each seller shows us. Fees may be added at checkout. Drop may earn a commission on ticket links.</p>
             </sc-if>
           </section>
+          </sc-if>
 
           <!-- friends going wedge -->
           <sc-if value="{{ ae.hasFriends }}">
@@ -687,7 +692,7 @@
     </div>
     <sc-if value="{{ contentReady }}">
       <div class="ed-bottombar">
-        <button type="button" class="{{ aeGoingCls }} ed-bottombar__going" style="height:48px;" onClick="{{ aeGoing }}">✓ Going</button>
+        <sc-if value="{{ aeCanRsvp }}"><button type="button" class="{{ aeGoingCls }} ed-bottombar__going" style="height:48px;" onClick="{{ aeGoing }}">✓ Going</button></sc-if>
         <sc-if value="{{ tkHasSheet }}"><button type="button" id="tk-sellers" class="btn btn--secondary ed-bottombar__icon" aria-label="{{ tkSellersLabel }}" aria-haspopup="dialog" onClick="{{ tkOpenSheet }}"><svg class="tk-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button></sc-if>
         <sc-if value="{{ tkHasBuy }}"><a class="btn btn--primary ed-bottombar__tickets" href="{{ tkBuyUrl }}" target="_blank" rel="noopener sponsored" aria-describedby="tk-newtab">Buy on {{ tkBuyLabel }}<svg class="tk-ico tk-ico--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></sc-if>
       </div>

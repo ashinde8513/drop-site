@@ -59,7 +59,7 @@ export async function weekendEvents(city, now = new Date()) {
   const range = weekendRange(CITY_TIME_ZONES[city], now);
   try {
     const rows = await rest('events', {
-      select: SELECT, status: 'eq.published', city: 'ilike.' + city,
+      select: SELECT, status: 'eq.published', lifecycle_status: 'eq.scheduled', city: 'ilike.' + city,
       and: '(date.gte.' + range.from + ',date.lte.' + range.to + ')', order: 'date.asc,id.asc', limit: 300,
     });
     return rows.filter((event) => isIndexableEvent(event) && inWeekend(event, range, now));
@@ -72,7 +72,7 @@ export async function weekendEvents(city, now = new Date()) {
 export async function upcomingFestivals(now = new Date()) {
   const startOfToday = new Date(now);
   startOfToday.setUTCHours(0, 0, 0, 0);
-  const common = { select: SELECT, status: 'eq.published', is_festival: 'is.true', order: 'date.asc,id.asc', limit: 300 };
+  const common = { select: SELECT, status: 'eq.published', lifecycle_status: 'eq.scheduled', is_festival: 'is.true', order: 'date.asc,id.asc', limit: 300 };
   try {
     const [future, ongoing] = await Promise.all([
       rest('events', { ...common, date: 'gte.' + startOfToday.toISOString() }),
