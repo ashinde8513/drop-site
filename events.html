@@ -126,7 +126,15 @@
         <div class="eyebrow"><span class="dot"></span>Browse by scene</div>
         <h2 class="sec-h2" style="margin-top:6px;">Pick your night.</h2>
       </div>
-      <div class="grid-tiles m-rail m-rail-tile" id="fb-genre-tiles"></div>
+      <div class="grid-tiles m-rail m-rail-tile" id="fb-genre-tiles">
+        <button type="button" class="tile tile-btn g-fest" data-genre="Festivals"><span>Festivals</span></button>
+        <button type="button" class="tile tile-btn g-house" data-genre="House"><span>House</span></button>
+        <button type="button" class="tile tile-btn g-techno" data-genre="Techno"><span>Techno</span></button>
+        <button type="button" class="tile tile-btn g-bass" data-genre="Bass"><span>Dubstep</span></button>
+        <button type="button" class="tile tile-btn g-dnb" data-genre="Drum &amp; Bass"><span>Drum &amp; Bass</span></button>
+        <button type="button" class="tile tile-btn g-hiphop" data-genre="Hip-Hop"><span>Hip-Hop</span></button>
+        <button type="button" class="tile tile-btn g-indie" data-genre="Indie"><span>Indie</span></button>
+      </div>
 
       <!-- ==================== SEARCH + FILTER GRID ==================== -->
       <section class="section section--flush-top">
@@ -297,15 +305,8 @@
       // ---- Genre tile rail + filter-panel chips (two entry points, one state) --
       var tilesHost = document.getElementById('fb-genre-tiles');
       var genreChipsHost = document.getElementById('fb-genre');
-      GENRES.forEach(function (g) {
-        if (!g.genre) return;
-        var tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'tile tile-btn ' + g.cls;
-        tile.setAttribute('data-genre', g.genre);
-        tile.innerHTML = '<span>' + g.label + '</span>';
-        tilesHost.appendChild(tile);
-      });
+      // Tiles are pre-rendered in HTML to prevent /events CLS when JS runs;
+      // below we wire clicks, reflect active state, and re-sort by live volume.
 
       function labelFor(val) {
         if (!val) return 'All genres';

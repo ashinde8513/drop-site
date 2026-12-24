@@ -37,3 +37,35 @@ test('see-all link stays on the heading row on phones', async ({ page }) => {
     }
   }
 });
+
+// /events genre tiles are static HTML so the rail reserves its exact height
+// before inline scripts run (prevents the 0.086–0.107 CLS jump on load).
+test('events page pre-renders genre tiles without shifting the results section', async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.route('**/rest/v1/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+
+  const html = await (await page.request.get('/events.html')).text();
+  expect((html.match(/class="tile tile-btn /g) || []).length).toBe(7);
+
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number; hadRecentInput: boolean }>) {
+        if (!entry.hadRecentInput) (window as unknown as { __cls: number }).__cls += entry.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+
+  for (const vp of [{ width: 412, height: 823 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(vp);
+    await page.goto('/events.html?when=weekend&city=Denver', { waitUntil: 'networkidle' });
+    await expect(page.locator('#fb-genre-tiles .tile-btn')).toHaveCount(7);
+    const tileHeight = await page.locator('#fb-genre-tiles').evaluate(el => el.getBoundingClientRect().height);
+    expect(tileHeight, `${vp.width}x${vp.height}`).toBeGreaterThanOrEqual(130);
+    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    expect(cls, `${vp.width}x${vp.height} CLS`).toBeLessThan(0.05);
+  }
+  await page.locator('#fb-genre-tiles [data-genre="House"]').click();
+  await expect(page.locator('#fb-genre-tiles [data-genre="House"]')).toHaveClass(/is-active/);
+  await expect(page).toHaveURL(/genre=House/);
+});
