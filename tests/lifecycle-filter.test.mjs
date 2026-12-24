@@ -9,7 +9,10 @@ import { searchCatalog } from '../src/search.mjs';
 import { fetchHomeSeed } from '../src/home-lcp.mjs';
 
 const ID = '11111111-1111-4111-8111-111111111111';
-const FILTER = /[?&](events\.)?lifecycle_status=eq\.scheduled(&|$)/;
+// The filter must sit on the events rows: prefixed when events are embedded, bare otherwise.
+const filterFor = (url) => url.includes('/event_artists?')
+  ? /[?&]events\.lifecycle_status=eq\.scheduled(&|$)/
+  : /[?&]lifecycle_status=eq\.scheduled(&|$)/;
 
 async function queries(run) {
   const seen = [];
@@ -38,7 +41,7 @@ test('server-rendered show lists and the sitemap ask for scheduled shows only', 
   for (const list of lists) {
     const seen = await queries(list);
     assert.ok(seen.length, String(list));
-    for (const url of seen) assert.match(url, FILTER, String(list));
+    for (const url of seen) assert.match(url, filterFor(url), String(list));
   }
 });
 
@@ -55,5 +58,5 @@ test('browser show lists ask for scheduled shows only', async () => {
     await Promise.allSettled([D.fetchEvents(), D.fetchFestivals(), D.fetchVenues('Denver'), D.fetchArtist(ID), D.fetchVenue('x', 'Denver'), D.fetchVenueById(ID)]);
   });
   assert.equal(seen.length, 7);
-  for (const url of seen) assert.match(url, FILTER, url);
+  for (const url of seen) assert.match(url, filterFor(url), url);
 });
