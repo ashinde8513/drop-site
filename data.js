@@ -177,6 +177,7 @@
   // ---- Public fetchers ----------------------------------------------------
   // opts: {city, genre, q, venue, from, to, festival, limit, offset, sort}
   var NOT_A_SHOW = 'not.ilike.*pick*up spot*';
+  // Lists hide cancelled/postponed shows, as the app does; fetchEvent keeps them reachable by link.
   Drop.fetchEvents = function (opts) {
     opts = opts || {};
     var params = {
@@ -184,6 +185,7 @@
       status: 'eq.published',
       // Party-bus pickup listings aren't shows (src/entity-seo.mjs NOT_A_SHOW).
       title: NOT_A_SHOW,
+      lifecycle_status: 'eq.scheduled',
       order: opts.sort === 'new' ? 'created_at.desc' : 'date.asc',
       limit: opts.limit || 24
     };
@@ -258,6 +260,7 @@
     var common = {
       select: EVENT_SELECT,
       status: 'eq.published',
+      lifecycle_status: 'eq.scheduled',
       is_festival: 'is.true',
       order: 'date.asc,id.asc',
       limit: limit
@@ -297,7 +300,7 @@
   // Distinct venues with upcoming shows, optionally city-scoped — feeds the
   // filter comboboxes so "every option" really is every option, not one page's.
   Drop.fetchVenues = function (city) {
-    var params = { select: 'venue_name', status: 'eq.published', date: 'gte.' + todayISO(), limit: 1000 };
+    var params = { select: 'venue_name', status: 'eq.published', lifecycle_status: 'eq.scheduled', date: 'gte.' + todayISO(), limit: 1000 };
     if (city && city !== Drop.ALL_CITIES) params.city = 'ilike.' + city;
     return get('events?' + q(params)).then(function (rows) {
       var seen = {}, names = [];
@@ -360,6 +363,7 @@
       select: 'events!inner(' + EVENT_COLS + ',event_artists(artists(id,name,genres,image_url)))',
       artist_id: 'eq.' + id,
       'events.status': 'eq.published',
+      'events.lifecycle_status': 'eq.scheduled',
       'events.date': 'gte.' + todayISO(),
       'events.event_artists.artist_id': 'eq.' + id,
       order: 'events(date).asc,events(id).asc',
@@ -398,6 +402,7 @@
     var params = {
       select: EVENT_SELECT,
       status: 'eq.published',
+      lifecycle_status: 'eq.scheduled',
       date: 'gte.' + todayISO(),
       venue_name: 'ilike.' + name,
       order: 'date.asc',
@@ -416,6 +421,7 @@
     return get('events?' + q({
       select: EVENT_SELECT,
       status: 'eq.published',
+      lifecycle_status: 'eq.scheduled',
       date: 'gte.' + todayISO(),
       venue_id: 'eq.' + id,
       order: 'date.asc',

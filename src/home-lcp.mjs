@@ -62,7 +62,7 @@ export function homeLcpImage(rows) {
 // Page 1 of the default city's grid, exactly as index.html requests it.
 export async function fetchHomeSeed(now = new Date()) {
   const { rows, total } = await restWithCount('events', {
-    select: EVENT_SELECT, status: 'eq.published', title: 'not.ilike.*pick*up spot*', order: 'date.asc', limit: 24,
+    select: EVENT_SELECT, status: 'eq.published', title: 'not.ilike.*pick*up spot*', lifecycle_status: 'eq.scheduled', order: 'date.asc', limit: 24,
     date: 'gte.' + startOfDayIn(HOME_TZ, now), city: 'ilike.' + HOME_CITY,
   });
   // Cards never show descriptions; dropping them keeps the inline seed small.

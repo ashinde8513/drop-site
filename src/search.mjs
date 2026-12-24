@@ -16,7 +16,7 @@ export async function searchCatalog(q, now = new Date()) {
   const [events, artists] = await Promise.all([
     rest('events', {
       select: 'id,title,date,timezone,time_tbd,lifecycle_status,venue_id,venue_name,venue_address,city,state',
-      status: 'eq.published', date: 'gte.' + today.toISOString(),
+      status: 'eq.published', lifecycle_status: 'eq.scheduled', date: 'gte.' + today.toISOString(),
       or: '(title.ilike.' + like + ',venue_name.ilike.' + like + ')',
       order: 'date.asc,id.asc', limit: 200,
     }),
