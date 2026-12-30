@@ -2044,7 +2044,7 @@ class Component extends DCLogic {
       const followingVenue = {}; (data||[]).forEach(r=>{ if (r.venue_name) followingVenue[r.venue_name] = true; });
       this.setState({ followingVenue });
     });
-    supa.from('saved_events').select('event_id, events(id,title,date,venue_name,city,state,ticket_url,time_tbd,is_festival,status,image_url,event_artists(artists(id,name,genres,image_url)))').eq('user_id', uid).then(({ data, error })=>{
+    supa.from('saved_events').select('event_id, events(id,title,date,venue_name,city,state,ticket_url,time_tbd,is_festival,status,image_url,event_artists(artists(id,name,genres,image_url)))').eq('user_id', uid).order('position', { referencedTable:'events.event_artists' }).then(({ data, error })=>{
       if (error) { console.error('[app] saved_events load failed:', error.message); return; }
       if (this.state.userId !== uid) return;
       const saved = {}; (data||[]).forEach(r=>{ saved[r.event_id] = true; });
@@ -2087,6 +2087,7 @@ class Component extends DCLogic {
       .select('status, created_at, events(id,title,date,venue_name,city,ticket_url,time_tbd,is_festival,event_artists(artists(id,name,genres)))')
       .eq('user_id', uid)
       .order('created_at', { ascending:false })
+      .order('position', { referencedTable:'events.event_artists' })
       .limit(100)
       .then(({ data, error })=>{
         if (error) { console.error('[app] my shows load failed:', error.message); return; }

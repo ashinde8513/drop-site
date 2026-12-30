@@ -126,6 +126,11 @@ function query(params) {
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') search.set(key, String(value));
   });
+  // Lineups come back in billing order: the first act is the headliner.
+  const select = String(params.select || '');
+  if (select.includes('event_artists(')) {
+    search.set((/\bevents[!(]/.test(select) ? 'events.' : '') + 'event_artists.order', 'position.asc');
+  }
   return search.toString();
 }
 
