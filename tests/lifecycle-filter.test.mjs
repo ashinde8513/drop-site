@@ -60,3 +60,18 @@ test('browser show lists ask for scheduled shows only', async () => {
   assert.equal(seen.length, 7);
   for (const url of seen) assert.match(url, filterFor(url), url);
 });
+
+test('lineups are requested in billing order, so the first act is the headliner', async () => {
+  const window = {};
+  const seen = await queries(async () => {
+    new Function('window', 'location', 'localStorage', 'document', readFileSync(new URL('../data.js', import.meta.url), 'utf8'))(window, { href: 'https://trydropapp.com/', pathname: '/', search: '' }, { getItem: () => null }, {});
+    const D = window.Drop;
+    await Promise.allSettled([D.fetchEvents(), D.fetchEvent(ID), D.fetchArtist(ID), getEvent(ID), getArtist(ID), getEntityUrls(), weekendEvents('Denver'), upcomingEvents({ city: 'Denver' }), fetchHomeSeed()]);
+  });
+  const embeds = seen.filter((url) => url.includes('event_artists('));
+  assert.ok(embeds.length >= 9);
+  for (const url of embeds) {
+    const key = url.includes('events!inner(') ? 'events.event_artists.order' : 'event_artists.order';
+    assert.ok(url.includes('&' + key + '=position.asc'), url);
+  }
+});

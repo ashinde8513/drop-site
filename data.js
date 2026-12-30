@@ -88,6 +88,11 @@
       if (params[k] === undefined || params[k] === null || params[k] === '') continue;
       parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
     }
+    // Lineups come back in billing order (mirrors src/entity-seo.mjs query()).
+    var select = String(params.select || '');
+    if (select.indexOf('event_artists(') !== -1) {
+      parts.push((/\bevents[!(]/.test(select) ? 'events.' : '') + 'event_artists.order=position.asc');
+    }
     return parts.join('&');
   }
 
