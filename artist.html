@@ -337,6 +337,8 @@
         about.appendChild(D.el('p', 'art-bio', bioTxt));
         body.appendChild(about);
 
+        body.appendChild(D.appCta('artist', 'Follow ' + a.name + ' in the Drop app to see new shows near you.'));
+
         // ---- Shows list — always shown, empty state when none ----
         var showsSec = D.el('div', 'art-section');
         showsSec.appendChild(D.el('h2', 'sec-h2', 'Upcoming shows near you'));

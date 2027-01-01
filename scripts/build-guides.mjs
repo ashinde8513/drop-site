@@ -3,6 +3,7 @@
 // tests/guides.test.mjs fails if it is stale. Run: node scripts/build-guides.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { appCta, NEXT_SHOW_NOTE } from '../src/entity-seo.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -146,7 +147,7 @@ export function buildGuides() {
     }];
     if (faq.length >= 2) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
     const navLinks = headings.map((h) => `<a href="#${h.id}">${esc(h.text)}</a>`).join('\n        ');
-    return { meta, html: page(template, { title: meta.title + ' | Drop', description: meta.meta_description, canonical, h1: meta.title, navLinks, content: html, ld: ld.length === 1 ? ld[0] : ld, lastVerified: meta.last_verified }) };
+    return { meta, html: page(template, { title: meta.title + ' | Drop', description: meta.meta_description, canonical, h1: meta.title, navLinks, content: html.replace('<h2', () => appCta('guides', NEXT_SHOW_NOTE) + '\n        <h2'), ld: ld.length === 1 ? ld[0] : ld, lastVerified: meta.last_verified }) };
   });
   const list = guides.map(({ meta }) => `<li><a href="/guides/${meta.slug}"><strong>${esc(meta.title)}</strong></a><br>${esc(meta.meta_description)}</li>`).join('\n          ');
   const index = page(template, {

@@ -559,12 +559,23 @@
 
   // ---- download-the-app buttons -------------------------------------------
   var APP_STORE_URL = 'https://apps.apple.com/us/app/drop-edm-events/id6790662825', PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=app.resonanceventures.drop';
-  function initDownloadBtns() {
+  // The same block src/entity-seo.mjs appCta puts in server HTML, for pages that render in the browser.
+  Drop.appCta = function (from, note) {
+    var box = Drop.el('div', 'app-cta');
+    box.appendChild(Drop.el('p', null, note));
+    var btn = Drop.el('a', 'btn btn--secondary btn--sm', '⤓ Download the app');
+    btn.href = '/download';
+    btn.setAttribute('data-app-download', from);
+    box.appendChild(btn);
+    initDownloadBtns(box);
+    return box;
+  };
+  function initDownloadBtns(scope) {
     var ua = navigator.userAgent || '';
     var ios = /iPhone|iPad|iPod/i.test(ua);
     if (!ios && !/Android/i.test(ua)) return;
     // Plain /download links (every footer) count too: most pages have no other app link.
-    doc.querySelectorAll('[data-app-download], a[href="/download"]').forEach(function (a) {
+    (scope || doc).querySelectorAll('[data-app-download], a[href="/download"]').forEach(function (a) {
       var from = a.getAttribute('data-app-download') || surface();
       // Store attribution by surface: App Store campaign (provider token pt,
       // campaign ct) → App Analytics; Play install referrer → Play Console.
