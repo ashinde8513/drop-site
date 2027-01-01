@@ -25,6 +25,7 @@
   <meta name="twitter:description" content="Browse artists with upcoming shows by city on Drop." />
   <meta name="twitter:image" content="https://trydropapp.com/og-image.png" />
 
+  <meta name="apple-itunes-app" content="app-id=6790662825" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
 
@@ -49,10 +50,12 @@
     .a-legend { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--fs-xs); }
     .a-legend-dot, .atile-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--attended); box-shadow: 0 0 8px var(--attended); flex: 0 0 auto; }
     .a-sub { color: var(--text-secondary); font-size: var(--fs-sm); margin: 4px 0 0; }
+    /* Keep the footer below the fold until the tiles land, so nothing jumps. */
+    #grid-artists:empty, #grid-artists.is-loading { min-height: 100vh; }
     .atile { position: relative; }
     .atile .acard-media { position: relative; }
     .atile-dot { position: absolute; bottom: 6px; right: 6px; border: 2px solid var(--surface); }
-    .atile-open { display: flex; flex-direction: column; width: 100%; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+    .atile-open { display: flex; flex-direction: column; width: 100%; text-align: left; font: inherit; color: inherit; text-decoration: none; }
     .atile-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .atile-follow { display: flex; justify-content: center; margin: 0 var(--sp-md) var(--sp-md); }
   </style>
@@ -218,12 +221,9 @@
         var a = item.artist, genre = artistGenre(a);
         var tile = D.el('div', 'acard atile');
 
-        var openBtn = document.createElement('button');
-        openBtn.type = 'button';
-        openBtn.className = 'atile-open';
-        openBtn.addEventListener('click', function () {
-          location.href = D.artistPath(a);
-        });
+        // A real link: crawlers follow it, and open-in-new-tab works.
+        var openLink = D.el('a', 'atile-open');
+        openLink.href = D.artistPath(a);
 
         var media = D.el('div', 'acard-media');
         function fallback() {
@@ -241,15 +241,15 @@
           media.appendChild(fallback());
         }
         if (isSoon(item.nextDate)) media.appendChild(D.el('span', 'atile-dot'));
-        openBtn.appendChild(media);
+        openLink.appendChild(media);
 
         var body = D.el('div', 'acard-body');
         body.appendChild(D.el('h3', 'acard-title', a.name));
         body.appendChild(D.el('span', 'pill', genre));
         body.appendChild(D.el('p', 'acard-meta', D.fmtDate(item.nextDate)));
-        openBtn.appendChild(body);
+        openLink.appendChild(body);
 
-        tile.appendChild(openBtn);
+        tile.appendChild(openLink);
 
         // Follow is a signed-in action — login-gate straight to the app-shell login.
         var follow = D.el('a', 'btn btn--secondary btn--sm atile-follow', 'Follow');
@@ -396,7 +396,14 @@
           });
         }).catch(function () { moreBtn.hidden = true; D.stateError(host, load); });
       }
-      load();
+      // A keyboard user already inside the server-rendered list keeps it until focus leaves.
+      if (host.contains(document.activeElement)) {
+        host.addEventListener('focusout', function leave(e) {
+          if (host.contains(e.relatedTarget) || !document.hasFocus()) return;
+          host.removeEventListener('focusout', leave);
+          load();
+        });
+      } else load();
     })();
   </script>
 <!--/email_off-->

@@ -9,6 +9,7 @@ import {
   isIndexableArtist, isIndexableEvent, isIndexableVenue, renderTemplate, routeId,
   safeAttributionQuery, schemaEventStatus, schemaOfferAvailability, sitemapXml, slugify,
   ticketActionText, venuePath, redirectResponse, eventLd, plainText, clipText, eventTitle, countryOf, getArtist, sitemapEntities, venueDirectoryHtml, withVenueDirectory,
+  getNextShows, isPastEvent, withArtistDirectory, directoryPage, getEntityUrls,
 } from '../src/entity-seo.mjs';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -148,7 +149,7 @@ test('lifecycle and ticket mappings never infer availability from a URL', () => 
 
 test('event view emits useful Event data without trusting catalog HTML', () => {
   const view = eventView({
-    id, title: '<Main Event>', description: '<b>official</b>', date: '2026-09-01T02:00:00Z',
+    id, title: '<Main Event>', description: '<b>official</b>', date: '2036-09-01T02:00:00Z',
     venue_id: id, venue_name: 'Red Rocks', city: 'Morrison', state: 'CO', currency: 'USD',
     timezone: 'America/Denver', lifecycle_status: 'scheduled', ticket_status: 'available',
     ticket_url: 'javascript:alert(1)', image_url: 'javascript:alert(2)',
@@ -203,7 +204,9 @@ test('entity sitemap excludes malformed events and thin venue/artist pages', () 
   assert.deepEqual(entities.artists.map((artist) => artist.id), [artistId]);
   assert.equal((xml.match(/<url>/g) || []).length, 5);
   assert.match(xml, /a-and-b/);
-  assert.match(xml, /<lastmod>2026-08-02<\/lastmod>/);
+  for (const path of ['/event/' + id + '/a-and-b', '/venue/' + venueId + '/', '/artist/' + artistId + '/']) {
+    assert.match(xml, new RegExp(path + '[^<]*</loc><lastmod>2026-08-02</lastmod>'), path + ' carries the newest listing date');
+  }
   assert.doesNotMatch(xml, /malformed-event|one-off-hall|one-off<\/loc>/);
   assert.equal(escapeHtml('A&B'), 'A&amp;B');
 });
@@ -243,6 +246,117 @@ test('/venues server-renders crawlable directory rows the page script then repla
   assert.match(readFileSync(new URL('../functions/venues.js', import.meta.url), 'utf8'), /htmlResponse\(withVenueDirectory\(template, venues\)/);
   assert.match(template, /if \(!host\.querySelector\('\[data-ssr\]'\)\) D\.skeletonGrid\(host, 6\);/);
   assert.ok(JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8')).include.includes('/venues'));
+});
+
+test('finished shows: no ticket claim, noindex, and links to what is on now', async () => {
+  const day = 864e5, at = (ms) => new Date(Date.now() + ms).toISOString();
+  const sold = { ticket_status: 'available', ticket_url: 'https://tickets.example/show' };
+  const live = eventView(catalogEvent({ ...sold, date: at(-day) }));
+  assert.equal(live.indexable, true, 'last night is inside the 36 h grace');
+  assert.equal(live.jsonLd.offers.availability, 'https://schema.org/InStock');
+  const over = eventView(catalogEvent({ ...sold, date: at(-2 * day) }));
+  assert.equal(over.indexable, false);
+  assert.equal(over.jsonLd.offers.availability, undefined);
+  assert.match(over.body, /This show has ended/);
+  assert.doesNotMatch(over.body, /Tickets available now|Get tickets/);
+
+  const window = {};
+  vm.runInNewContext(readFileSync(new URL('../data.js', import.meta.url), 'utf8'), { window, document: { addEventListener() {} }, navigator: { userAgent: '' }, location: { search: '', hostname: 'localhost' }, localStorage: { getItem() { return null; }, setItem() {} }, console, URL, URLSearchParams, fetch: () => Promise.reject(new Error('offline')) });
+  for (const [why, over, row] of [
+    ['a run counts from its last day', false, { date: at(-9 * day), end_date: at(-day) }],
+    ['a stale end_date never ends a future show', false, { date: at(9 * day), end_date: at(-9 * day) }],
+    ['a 2 day ticket is still on for night two', false, { title: 'Headliner - 2 Day Ticket', date: at(-2 * day) }],
+    ['and over after it', true, { title: 'Headliner - 2DAY GA Pass', date: at(-3 * day) }],
+    ['"7 Day Weekend" is an act, not a pass', true, { title: '7 Day Weekend', date: at(-2 * day) }],
+    ['postponed awaits a new date', false, { lifecycle_status: 'postponed', date: at(-90 * day) }],
+    ['cancelled ends with its date', true, { lifecycle_status: 'cancelled', date: at(-2 * day) }],
+  ]) {
+    const event = catalogEvent({ ...sold, ...row });
+    assert.equal(isPastEvent(event), over, why + ' (server)');
+    assert.equal(window.Drop.isPastEvent(event), over, why + ' (client)');
+    assert.equal(eventView(event).indexable, !over, why);
+  }
+  for (const [lifecycle_status, text] of [['cancelled', 'Event canceled'], ['postponed', 'Event postponed']]) {
+    const event = catalogEvent({ ...sold, lifecycle_status, date: at(-90 * day) });
+    assert.equal(eventAvailabilityText(event), text);
+    assert.equal(window.Drop.eventAvailabilityText(event), text);
+  }
+  for (const ms of [-2 * day, -day, day]) {
+    const event = catalogEvent({ ...sold, date: at(ms) });
+    assert.equal(window.Drop.eventAvailabilityText(event), eventAvailabilityText(event), 'server and client agree');
+    assert.equal(window.Drop.ticketActionLabel(event), ticketActionText(event));
+  }
+
+  const realFetch = globalThis.fetch, asked = [];
+  globalThis.fetch = async (url) => { asked.push(new URL(url).searchParams.get('date')); return new Response('[]'); };
+  try {
+    await getNextShows(catalogEvent({ date: at(-90 * day) }));
+    await getNextShows(catalogEvent({ date: at(9 * day) }));
+  } finally { globalThis.fetch = realFetch; }
+  assert.equal(asked[0].slice(0, 14), 'gte.' + at(0).slice(0, 10));
+  assert.equal(asked[1].slice(0, 14), 'gte.' + at(9 * day).slice(0, 10));
+});
+
+test('directory pages: static page when the catalog is slow or down, and only the real render is cached', async () => {
+  const realCaches = globalThis.caches, stored = [];
+  globalThis.caches = { default: { match: async () => undefined, put: async (key, copy) => { stored.push(await copy.text()); } } };
+  const open = async (render) => {
+    const waits = [];
+    const context = { request: new Request('https://trydropapp.com/artists'), env: {}, next: () => new Response('static'), waitUntil: (p) => waits.push(p) };
+    const body = await (await directoryPage(context, render, 30)).text();
+    const atResponse = stored.length;
+    for (let i = 0; i < waits.length; i++) await waits[i];
+    return { body, atResponse };
+  };
+  try {
+    assert.equal((await open(async () => new Response('list'))).body, 'list');
+    assert.deepEqual(stored.splice(0), ['list']);
+    assert.equal((await open(async () => { throw new Error('catalog down'); })).body, 'static');
+    assert.deepEqual(stored.splice(0), [], 'a failure caches nothing');
+    const slow = await open(() => new Promise((resolve) => setTimeout(resolve, 90, new Response('late list'))));
+    assert.deepEqual([slow.body, slow.atResponse], ['static', 0]);
+    assert.deepEqual(stored, ['late list'], 'the next request gets the list, never the static page');
+  } finally { globalThis.caches = realCaches; }
+  for (const page of ['artists', 'venues']) assert.match(readFileSync(new URL(`../functions/${page}.js`, import.meta.url), 'utf8'), /directoryPage\(context/);
+});
+
+test('the catalog read asks for six pages at once and keeps going only when they are full', async () => {
+  const realFetch = globalThis.fetch;
+  const total = 6001, asked = [];
+  let open = 0, peak = 0;
+  globalThis.fetch = async (url) => {
+    const offset = Number(new URL(url).searchParams.get('offset'));
+    asked.push(offset); peak = Math.max(peak, ++open);
+    await new Promise((resolve) => setTimeout(resolve, 5)); open--;
+    const size = Math.max(0, Math.min(1000, total - offset));
+    return new Response(JSON.stringify(Array.from({ length: size }, (_, n) => catalogEvent({ id: `00000000-0000-4000-8000-${String(offset + n).padStart(12, '0')}` }))));
+  };
+  try { assert.equal((await getEntityUrls()).events.length, total); } finally { globalThis.fetch = realFetch; }
+  assert.equal(peak, 6);
+  assert.deepEqual(asked.slice(0, 7), [0, 1000, 2000, 3000, 4000, 5000, 6000]);
+});
+
+test('TBA venue rows stay out of the index; real names that contain the letters do not', () => {
+  const rows = (venue_name) => [catalogEvent({ venue_name }), catalogEvent({ id: id2, venue_name })];
+  for (const name of ['TBA', 'tba', 'TBA (DTLA)']) assert.equal(indexableEntities(rows(name)).venues.length, 0, name);
+  assert.equal(indexableEntities(rows('Tbar')).venues.length, 1);
+});
+
+test('/artists server-renders crawlable artist links the page script then clears', () => {
+  const template = readFileSync(new URL('../artists.html', import.meta.url), 'utf8');
+  const page = withArtistDirectory(template, [{ id: artistId2, name: '$& <Opener>', count: 3 }, { id: artistId, name: 'Headliner', count: 9 }]);
+  assert.match(page, new RegExp(`id="grid-artists"><div data-server-entity><h2>[^<]+</h2><ul><li><a href="/artist/${artistId}/headliner">Headliner</a> · 9 upcoming shows</li>`), 'busiest first');
+  assert.match(page, /\$&amp; &lt;Opener&gt;/);
+  assert.match(template, /D\.skeletonGrid\(host, 6\);/);
+  assert.match(readFileSync(new URL('../functions/artists.js', import.meta.url), 'utf8'), /withArtistDirectory\(template, sitemapEntities\(/);
+  assert.ok(JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8')).include.includes('/artists'));
+});
+
+test('only event pages hand the app a URL in the Smart App Banner', async () => {
+  const { artistView } = await import('../src/entity-seo.mjs');
+  const artist = artistView({ artist: { id: artistId, name: 'Artist' }, events: [] });
+  const html = renderTemplate(readFileSync(new URL('../artist.html', import.meta.url), 'utf8'), { ...artist, rootId: 'artist-content' });
+  assert.match(html, /<meta name="apple-itunes-app" content="app-id=6790662825" \/>/);
 });
 
 test('home lists every city hub plus /venues and /artists as crawlable links', () => {

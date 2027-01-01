@@ -22,6 +22,14 @@ for (const [ua, expected] of [
       for (const button of await buttons.all()) await expect(button, errors.join(' | ')).toHaveAttribute('href', expected);
       expect(errors).toEqual([]);
     });
+    test('footer Download names the page it was tapped on', async ({ page }) => {
+      await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ status:200, contentType:'text/css', body:'' }));
+      await page.route('**/rest/v1/**', route => route.fulfill({ status:200, contentType:'application/json', body:'[]' }));
+      for (const path of ['/artists', '/guides/first-rave-guide']) {
+        await page.goto(path);
+        await expect(page.locator('footer').getByRole('link', { name: 'Download', exact: true })).toHaveAttribute('href', expected.replace(/home/g, path.split('/')[1]));
+      }
+    });
     test('plan invitation page sends Get the app to the device store', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));

@@ -539,9 +539,18 @@
     }[String(status || '').toLowerCase()];
   };
 
+  // Same rule as src/entity-seo.mjs isPastEvent, which explains it. Keep the two equal.
+  Drop.isPastEvent = function (event) {
+    if (!event || event.lifecycle_status === 'postponed') return false;
+    var days = Number((/\b([2-9])[ -]?day (?:\w+ )?(?:pass|ticket)/i.exec(event.title) || [])[1] || 1);
+    var last = Math.max(Date.parse(event.date) + (days - 1) * 864e5, Date.parse(event.end_date) || 0);
+    return last < Date.now() - 36 * 3600 * 1000;
+  };
+
   Drop.eventAvailabilityText = function (event) {
     if (event && event.lifecycle_status === 'cancelled') return 'Event canceled';
     if (event && event.lifecycle_status === 'postponed') return 'Event postponed';
+    if (Drop.isPastEvent(event)) return 'This show has ended';
     return {
       available: 'Tickets available now',
       sold_out: 'Tickets sold out',
@@ -551,7 +560,7 @@
   };
 
   Drop.ticketActionLabel = function (event) {
-    if (event && (event.lifecycle_status === 'cancelled' || event.lifecycle_status === 'postponed')) return 'View ticket details';
+    if (event && (event.lifecycle_status === 'cancelled' || event.lifecycle_status === 'postponed' || Drop.isPastEvent(event))) return 'View ticket details';
     if (event && event.ticket_status === 'available') return 'Get tickets';
     if (event && event.ticket_status === 'rsvp') return 'RSVP';
     return 'View ticket details';
