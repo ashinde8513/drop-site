@@ -539,9 +539,12 @@
     }[String(status || '').toLowerCase()];
   };
 
-  // Same rule as src/entity-seo.mjs isPastEvent: over 36 h after the last listed date.
+  // Same rule as src/entity-seo.mjs isPastEvent, which explains it. Keep the two equal.
   Drop.isPastEvent = function (event) {
-    return Date.parse(event && (event.end_date || event.date)) < Date.now() - 36 * 3600 * 1000;
+    if (!event || event.lifecycle_status === 'postponed') return false;
+    var days = Number((/\b([2-9])[ -]?day (?:\w+ )?(?:pass|ticket)/i.exec(event.title) || [])[1] || 1);
+    var last = Math.max(Date.parse(event.date) + (days - 1) * 864e5, Date.parse(event.end_date) || 0);
+    return last < Date.now() - 36 * 3600 * 1000;
   };
 
   Drop.eventAvailabilityText = function (event) {

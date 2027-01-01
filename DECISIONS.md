@@ -2,7 +2,11 @@
 
 ## 2027-01-01 — Finished shows and TBA venues are not index-eligible
 
-Extends the 2026-08-02 index gate (proposed in the draft PR; in force once merged). A show whose last listed date is more than 36 hours ago keeps its page and its links, but the page is `noindex, follow`, says "This show has ended", and makes no ticket-availability claim. The 36 hours cover date-only shows stored at midnight UTC and a festival's final night. Venue rows named "TBA" pool unrelated shows, so they stay out of the index and the sitemap. `lastmod` comes only from catalog dates; the static sitemap has none.
+Extends the 2026-08-02 index gate (proposed in the draft PR; in force once merged). A show whose last listed date is more than 36 hours ago keeps its page and its links, but the page is `noindex, follow`, says "This show has ended", and makes no ticket-availability claim. The last listed date is the later of `date` and `end_date`, or the Nth day when the title sells an "N Day Pass" or "N Day Ticket". The 36 hours cover date-only shows stored at midnight UTC and a festival's final night.
+
+A postponed show is waiting for a new date, so it never counts as finished and stays indexable. A cancelled show stays indexable until its date has passed, then becomes `noindex, follow` like any finished show. Both always keep their own status text ("Event postponed", "Event canceled"), never "This show has ended".
+
+Venue rows named "TBA" pool unrelated shows, so they stay out of the index and the sitemap. `lastmod` comes only from catalog dates; the static sitemap has none.
 
 ## 2026-10-13 — Crew canonical links use the existing install fallback
 

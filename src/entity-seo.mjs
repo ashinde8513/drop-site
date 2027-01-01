@@ -64,9 +64,16 @@ export function isIndexableEvent(event) {
 
 // A show is over 36 h after its last listed date: date-only shows are stored at
 // midnight UTC, and a festival's final night must not read as over while it is on.
+// Last date = the later of date and end_date, or the Nth day of an "N Day Pass/Ticket"
+// (often listed with no end_date). Postponed shows await a new date, so never over.
+// data.js isPastEvent is the same rule (a classic script cannot import this module).
 const OVER_MS = 36 * 3600 * 1000;
+const DAY_PASS = /\b([2-9])[ -]?day (?:\w+ )?(?:pass|ticket)/i;
 export function isPastEvent(event, now = Date.now()) {
-  return Date.parse(event?.end_date || event?.date) < now - OVER_MS;
+  if (!event || event.lifecycle_status === 'postponed') return false;
+  const days = Number((DAY_PASS.exec(event.title) || [])[1] || 1);
+  const last = Math.max(Date.parse(event.date) + (days - 1) * 864e5, Date.parse(event.end_date) || 0);
+  return last < now - OVER_MS;
 }
 
 // "TBA" rows pool unrelated shows under one venue id: not a place anyone searches for.
@@ -324,18 +331,19 @@ export function withArtistDirectory(html, artists) {
 
 export async function getEntityUrls() {
   const rows = [];
-  for (let offset = 0; ; offset += 1000) {
-    const page = await rest('events', {
+  // Six pages at a time (a Worker's open-connection limit): today's catalog is one round trip.
+  for (let start = 0; ; start += 6000) {
+    const pages = await Promise.all([0, 1000, 2000, 3000, 4000, 5000].map((page) => rest('events', {
       select: 'id,title,date,is_festival,venue_id,venue_name,venue_address,city,state,created_at,event_artists(artists(id,name,genres,image_url,website_url))',
       status: 'eq.published',
       lifecycle_status: 'eq.scheduled',
       or: upcomingFilter(),
       order: 'date.asc,id.asc',
       limit: 1000,
-      offset,
-    });
-    rows.push(...page);
-    if (page.length < 1000) break;
+      offset: start + page,
+    })));
+    rows.push(...pages.flat());
+    if (pages[5].length < 1000) break;
   }
 
   return indexableEntities(rows);
@@ -602,6 +610,20 @@ export async function edgeCached(context, render) {
     context.waitUntil(cache.put(key.href, copy));
   }
   return response;
+}
+
+// Directory pages (/artists, /venues) have a complete static version, so a slow or
+// failing catalog must not hold them up: past the deadline the visitor gets the static
+// page. The render carries on and only its own result is cached, for the next request.
+export async function directoryPage(context, render, deadlineMs = 1500) {
+  if (context.request.method !== 'GET' && context.request.method !== 'HEAD') return context.next();
+  const page = edgeCached(context, render).catch(() => null);
+  context.waitUntil(page);
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, deadlineMs, null); });
+  const response = await Promise.race([page, late]);
+  clearTimeout(timer);
+  return response || context.next();
 }
 
 // Mirrors the `/*` block in _headers, which Function responses bypass.
