@@ -19,6 +19,10 @@ test('sitemap lists no page that declares noindex', () => {
   }
 });
 
+test('static sitemap carries no hand-typed lastmod (Google ignores lastmod on a site where it is wrong)', () => {
+  assert.doesNotMatch(read('sitemap.xml'), /<lastmod>/);
+});
+
 test('download FAQ schema mirrors the visible FAQ', () => {
   const html = read('download.html');
   const visible = [...html.matchAll(/<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>/g)].map((m) => [m[1], m[2]]);

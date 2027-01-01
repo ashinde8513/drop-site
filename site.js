@@ -563,11 +563,13 @@
     var ua = navigator.userAgent || '';
     var ios = /iPhone|iPad|iPod/i.test(ua);
     if (!ios && !/Android/i.test(ua)) return;
-    doc.querySelectorAll('[data-app-download]').forEach(function (a) {
+    // Plain /download links (every footer) count too: most pages have no other app link.
+    doc.querySelectorAll('[data-app-download], a[href="/download"]').forEach(function (a) {
+      var from = a.getAttribute('data-app-download') || surface();
       // Store attribution by surface: App Store campaign (provider token pt,
       // campaign ct) → App Analytics; Play install referrer → Play Console.
-      a.href = ios ? APP_STORE_URL + '?pt=129160185&ct=site-' + (a.getAttribute('data-app-download') || 'website') + '&mt=8' : PLAY_STORE_URL + '&referrer=' + encodeURIComponent(
-        'utm_source=trydropapp.com&utm_medium=' + (a.getAttribute('data-app-download') || 'website') + '&utm_campaign=web_download');
+      a.href = ios ? APP_STORE_URL + '?pt=129160185&ct=site-' + from + '&mt=8' : PLAY_STORE_URL + '&referrer=' + encodeURIComponent(
+        'utm_source=trydropapp.com&utm_medium=' + from + '&utm_campaign=web_download');
     });
   }
 

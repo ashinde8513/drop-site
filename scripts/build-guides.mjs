@@ -111,7 +111,7 @@ export function page(template, { title, description, canonical, h1, navLinks, co
   set(/(<meta property="og:description" content=")[^"]*(")/, description);
   set(/(<meta property="og:url" content=")[^"]*(")/, canonical);
   html = html.replace(/<meta property="og:type" content="website" \/>/, () => '<meta property="og:type" content="' + ogType + '" />');
-  html = html.replace('</head>', () => '  <script type="application/ld+json">' + scriptJson(ld) + '</script>\n</head>');
+  html = html.replace('</head>', () => '  <meta name="apple-itunes-app" content="app-id=6790662825" />\n  <script type="application/ld+json">' + scriptJson(ld) + '</script>\n</head>');
   const main = `<main class="wsh" id="main">
     <div class="legal-grid">
       <nav class="legal-nav" aria-label="On this page">

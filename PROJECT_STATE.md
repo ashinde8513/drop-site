@@ -9,7 +9,7 @@
 > website with a **signed-out view** (open browse at trydropapp.com) and a **signed-in view**
 > (the Prism SPA at `app.trydropapp.com` / `/app`).
 
-Last updated: 2026-12-11
+Last updated: 2027-01-01
 Full history (if archived): vault → AI Agents/Codebase Docs/drop-landing/PROJECT_HISTORY.md
 
 ## SESSION LOCK
@@ -260,6 +260,7 @@ Live cross-session claims (who is working on what right now) are in the vault: `
   apply the reviewed v1 manifest when a primary source becomes available.
 - Android physical App Links acceptance remains untested because no Android test device is available. Play-signed 1.0.2 (2) is active in Internal Testing; do not claim device readiness from the public certificate or track state alone.
 ## Exact next step
+- **Search traffic draft PR (2027-01-01):** review and merge "Search: crawlable artist pages, honest finished shows, app links on every page", then run the live checks in `state.d/2027-01-01-search-traffic.md`.
 - **1st (checked 2026-12-11): re-read Search Console → Pages against the 2026-11-09 numbers** (23 indexed; 3,482 "Discovered – currently not indexed"; 6 "Page with redirect"). The re-check planned for about 2026-11-23 (item 0 below) has no recorded result. Read-only, in Claude in Chrome as the property owner; record the numbers under item 0.
 - **Then: open PRs as of 2026-12-11.** "Invite links keep their invite id and the upcoming-shows source" (#278), "SEO: clearer hub titles, shorter home description, guide titles without stray quotes" (#279) and "Share previews and the plan invitation page" (#280) belong to the 2026-12-11 lanes; "Signup confirm link can open the Drop app" (#277) is held for approval. Land or hand them over before starting new web work.
 - **TikTok audit demo:** after deploy, confirm https://trydropapp.com/tiktok/connect and /tiktok/callback return 200, then record the Content Posting API audit demo of the OAuth flow on the verified domain (app "Drop Social", App ID 7670621507105687553). The server-side code exchange is a separate backend task.

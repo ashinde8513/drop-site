@@ -62,6 +62,16 @@ export function isIndexableEvent(event) {
     (hasText(event.venue_address) || (hasText(event.city) && hasText(event.state))));
 }
 
+// A show is over 36 h after its last listed date: date-only shows are stored at
+// midnight UTC, and a festival's final night must not read as over while it is on.
+const OVER_MS = 36 * 3600 * 1000;
+export function isPastEvent(event, now = Date.now()) {
+  return Date.parse(event?.end_date || event?.date) < now - OVER_MS;
+}
+
+// "TBA" rows pool unrelated shows under one venue id: not a place anyone searches for.
+const NOT_A_VENUE = /^\s*tba\b/i;
+
 function indexableEventCount(events) {
   return new Set(events.filter(isIndexableEvent).map((event) => event.id)).size;
 }
@@ -69,7 +79,7 @@ function indexableEventCount(events) {
 export function isIndexableVenue(data) {
   const venue = data?.venue || data;
   const events = data?.events || venue?.events || [];
-  return Boolean(venue && routeId([venue.id || venue.venue_id]) && hasText(venue.name || venue.venue_name) &&
+  return Boolean(venue && routeId([venue.id || venue.venue_id]) && hasText(venue.name || venue.venue_name) && !NOT_A_VENUE.test(venue.name || venue.venue_name) &&
     (hasText(venue.address || venue.venue_address) || (hasText(venue.city) && hasText(venue.state))) &&
     indexableEventCount(events) >= 2);
 }
@@ -106,6 +116,7 @@ export function schemaOfferAvailability(value) {
 export function eventAvailabilityText(event) {
   if (event?.lifecycle_status === 'cancelled') return 'Event canceled';
   if (event?.lifecycle_status === 'postponed') return 'Event postponed';
+  if (isPastEvent(event)) return 'This show has ended';
   return ({
     available: 'Tickets available now',
     sold_out: 'Tickets sold out',
@@ -115,7 +126,7 @@ export function eventAvailabilityText(event) {
 }
 
 export function ticketActionText(event) {
-  if (event?.lifecycle_status === 'cancelled' || event?.lifecycle_status === 'postponed') return 'View ticket details';
+  if (event?.lifecycle_status === 'cancelled' || event?.lifecycle_status === 'postponed' || isPastEvent(event)) return 'View ticket details';
   if (event?.ticket_status === 'available') return 'Get tickets';
   if (event?.ticket_status === 'rsvp') return 'RSVP';
   return 'View ticket details';
@@ -180,13 +191,17 @@ export async function getEvent(id) {
 }
 
 // The next indexable shows in the same city after this one (for crawl links).
+// A finished show links to what is on now, not to other finished shows.
 // Never throws: the page still renders without the block.
 export async function getNextShows(event, limit = 6) {
   if (!hasText(event?.city) || !hasText(event?.date)) return [];
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const from = Date.parse(event.date) < today.getTime() ? today.toISOString() : event.date;
   try {
     const rows = await rest('events', {
       select: 'id,title,date,timezone,time_tbd,venue_id,venue_name,venue_address,city,state',
-      status: 'eq.published', lifecycle_status: 'eq.scheduled', city: 'ilike.' + event.city, date: 'gte.' + event.date, id: 'neq.' + event.id,
+      status: 'eq.published', lifecycle_status: 'eq.scheduled', city: 'ilike.' + event.city, date: 'gte.' + from, id: 'neq.' + event.id,
       order: 'date.asc,id.asc', limit: limit * 2,
     });
     return rows.filter(isIndexableEvent).slice(0, limit);
@@ -232,6 +247,9 @@ export async function getArtist(id) {
   return artists.length ? { artist: artists[0], events: links.map((link) => link.events) } : null;
 }
 
+// Newest listing date among a page's shows: when its show list last grew.
+const newestListing = (events) => events.map((event) => event.created_at || '').sort().pop() || undefined;
+
 export function indexableEntities(rows) {
   const events = (rows || []).filter(isIndexableEvent);
   const venues = new Map();
@@ -253,8 +271,8 @@ export function indexableEntities(rows) {
   });
   return {
     events,
-    venues: [...venues.values()].filter(isIndexableVenue).map((data) => ({ ...data.venue, count: data.events.length })),
-    artists: [...artists.values()].filter(isIndexableArtist).map((data) => ({ ...data.artist, count: data.events.length })),
+    venues: [...venues.values()].filter(isIndexableVenue).map((data) => ({ ...data.venue, count: data.events.length, updated: newestListing(data.events) })),
+    artists: [...artists.values()].filter(isIndexableArtist).map((data) => ({ ...data.artist, count: data.events.length, updated: newestListing(data.events) })),
   };
 }
 
@@ -294,6 +312,14 @@ export function venueDirectoryHtml(venues) {
 
 export function withVenueDirectory(html, venues) {
   return html.replace('<div id="grid-venues"></div>', () => '<div id="grid-venues">' + venueDirectoryHtml(venues) + '</div>');
+}
+
+// Crawlable /artists directory: the sitemap's artists as plain links. The page
+// script clears the grid (skeletonGrid) before drawing the visitor's city.
+export function withArtistDirectory(html, artists) {
+  const items = [...artists].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .map((artist) => '<li><a href="' + artistPath(artist) + '">' + escapeHtml(artist.name) + '</a> · ' + artist.count + ' upcoming shows</li>').join('');
+  return html.replace('<div class="grid-artists" id="grid-artists"></div>', () => '<div class="grid-artists" id="grid-artists"><div data-server-entity><h2>Artists with the most upcoming shows</h2><ul>' + items + '</ul></div></div>');
 }
 
 export async function getEntityUrls() {
@@ -352,7 +378,7 @@ function replaceContentAttribute(html, marker, value) {
   return html.replace(pattern, (_match, before, after) => before + escapeHtml(value) + after);
 }
 
-export function renderTemplate(template, { title, description, canonical, image, rootId, body, jsonLd, indexable = true, appArgument = canonical }) {
+export function renderTemplate(template, { title, description, canonical, image, rootId, body, jsonLd, indexable = true, appArgument }) {
   let html = template.replace(/<title([^>]*)>[^<]*<\/title>/i, (_match, attributes) => '<title' + attributes + '>' + escapeHtml(title) + '</title>');
   html = html.replace(/(<link[^>]+rel="canonical"[^>]+href=")[^"]*(")/i, (_match, before, after) => before + escapeHtml(canonical) + after);
   html = replaceContentAttribute(html, 'name="description"', description);
@@ -363,8 +389,9 @@ export function renderTemplate(template, { title, description, canonical, image,
   html = replaceContentAttribute(html, 'name="twitter:title"', title);
   html = replaceContentAttribute(html, 'name="twitter:description"', description);
   html = replaceContentAttribute(html, 'name="twitter:image"', image);
-  // Smart App Banner "Open" hands the app this page's canonical URL.
-  html = replaceContentAttribute(html, 'name="apple-itunes-app"', 'app-id=6790662825, app-argument=' + appArgument);
+  // Smart App Banner "Open" hands the app this URL. Only event pages pass one: the
+  // app has no artist or venue links, so those banners just open it.
+  if (appArgument) html = replaceContentAttribute(html, 'name="apple-itunes-app"', 'app-id=6790662825, app-argument=' + appArgument);
   if (image !== DEFAULT_IMAGE) {
     html = html.replace(/\s*<meta[^>]+property="og:image:(?:type|width|height)"[^>]*>/gi, '');
     html = replaceContentAttribute(html, 'property="og:image:alt"', title);
@@ -445,7 +472,7 @@ export function eventView(event, { nearby = [], cityPath = null } = {}) {
   const cityLink = cityPath ? '<p><a href="' + escapeHtml(cityPath) + '">All EDM shows in ' + escapeHtml(event.city) + '</a></p>' : '';
   const body = '<article class="wrap" style="padding:32px 0"><h1>' + escapeHtml(event.title) + '</h1><p>' + escapeHtml(dateText) + ' · ' + where + '</p>' + lineup + '<p>' + escapeHtml(about) + '</p><p><strong>Status:</strong> ' + escapeHtml(statusText) + '</p>' + ticket + more + cityLink + '</article>';
   const jsonLd = { '@context': 'https://schema.org', ...eventLd(event, { canonical, image, description }) };
-  return { title: eventTitle(event), description, canonical, image, body, jsonLd, indexable: isIndexableEvent(event) };
+  return { title: eventTitle(event), description, canonical, image, body, jsonLd, appArgument: canonical, indexable: isIndexableEvent(event) && !isPastEvent(event) };
 }
 
 // Catalog is US + Canada; Google's event results recommend addressCountry.
@@ -470,7 +497,7 @@ export function eventLd(event, { canonical = 'https://trydropapp.com' + eventPat
     url: canonical, image: art ? [art] : undefined, description,
     location: { '@type': 'Place', name: event.venue_name, address: { '@type': 'PostalAddress', streetAddress: event.venue_address || undefined, addressLocality: event.city, addressRegion: event.state, addressCountry: countryOf(event.state) } },
     performer: performers.length ? performers.map((artist) => ({ '@type': 'MusicGroup', name: artist.name, url: 'https://trydropapp.com' + artistPath(artist) })) : undefined,
-    offers: ticketUrl ? { '@type': 'Offer', url: ticketUrl, price: event.price_min ?? undefined, priceCurrency: event.currency || 'USD', availability: schemaOfferAvailability(event.ticket_status) } : undefined,
+    offers: ticketUrl ? { '@type': 'Offer', url: ticketUrl, price: event.price_min ?? undefined, priceCurrency: event.currency || 'USD', availability: isPastEvent(event) ? undefined : schemaOfferAvailability(event.ticket_status) } : undefined,
   };
 }
 
@@ -602,8 +629,8 @@ export function sitemapXml(entities, extraPaths = []) {
   const urls = [
     ...extraPaths.map((loc) => ({ loc })),
     ...entities.events.map((event) => ({ loc: eventPath(event), lastmod: event.created_at })),
-    ...entities.venues.map((venue) => ({ loc: venuePath(venue) })),
-    ...entities.artists.map((artist) => ({ loc: artistPath(artist) })),
+    ...entities.venues.map((venue) => ({ loc: venuePath(venue), lastmod: venue.updated })),
+    ...entities.artists.map((artist) => ({ loc: artistPath(artist), lastmod: artist.updated })),
   ];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(({ loc, lastmod }) => '  <url><loc>https://trydropapp.com' + escapeHtml(loc) + '</loc>' + (lastmod ? '<lastmod>' + escapeHtml(String(lastmod).slice(0, 10)) + '</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n';
 }

@@ -747,7 +747,8 @@ test.describe('website smoke', () => {
       await page.goto(path);
       await expect(page.locator('nav.wn a[href="https://app.trydropapp.com/?mode=login"]').first()).toHaveCount(1);
       await expect(page.locator('nav.wn a[href="/download"]')).toHaveCount(0);
-      await expect(page.locator('footer a[href="/download"]').first()).toHaveCount(1);
+      // Phones: site.js points it straight at the device's store.
+      await expect(page.locator('footer').getByRole('link', { name: 'Download', exact: true })).toHaveAttribute('href', /^\/download$|^https:\/\/apps\.apple\.com\//);
     }
   });
 

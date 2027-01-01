@@ -539,9 +539,15 @@
     }[String(status || '').toLowerCase()];
   };
 
+  // Same rule as src/entity-seo.mjs isPastEvent: over 36 h after the last listed date.
+  Drop.isPastEvent = function (event) {
+    return Date.parse(event && (event.end_date || event.date)) < Date.now() - 36 * 3600 * 1000;
+  };
+
   Drop.eventAvailabilityText = function (event) {
     if (event && event.lifecycle_status === 'cancelled') return 'Event canceled';
     if (event && event.lifecycle_status === 'postponed') return 'Event postponed';
+    if (Drop.isPastEvent(event)) return 'This show has ended';
     return {
       available: 'Tickets available now',
       sold_out: 'Tickets sold out',
@@ -551,7 +557,7 @@
   };
 
   Drop.ticketActionLabel = function (event) {
-    if (event && (event.lifecycle_status === 'cancelled' || event.lifecycle_status === 'postponed')) return 'View ticket details';
+    if (event && (event.lifecycle_status === 'cancelled' || event.lifecycle_status === 'postponed' || Drop.isPastEvent(event))) return 'View ticket details';
     if (event && event.ticket_status === 'available') return 'Get tickets';
     if (event && event.ticket_status === 'rsvp') return 'RSVP';
     return 'View ticket details';

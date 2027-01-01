@@ -1,5 +1,9 @@
 # Decisions
 
+## 2027-01-01 — Finished shows and TBA venues are not index-eligible
+
+Extends the 2026-08-02 index gate (proposed in the draft PR; in force once merged). A show whose last listed date is more than 36 hours ago keeps its page and its links, but the page is `noindex, follow`, says "This show has ended", and makes no ticket-availability claim. The 36 hours cover date-only shows stored at midnight UTC and a festival's final night. Venue rows named "TBA" pool unrelated shows, so they stay out of the index and the sitemap. `lastmod` comes only from catalog dates; the static sitemap has none.
+
 ## 2026-10-13 — Crew canonical links use the existing install fallback
 
 Until a separate website Crew capability and approved preview design exist, `/crew-picks/:id` internally serves the existing extensionless `/download` page. It retains the canonical browser path and returns generic store content without querying board data or claiming existence, membership, voting access or preview parity. Native strict UUID parsing and Android source filters remain mobile-owner responsibilities.

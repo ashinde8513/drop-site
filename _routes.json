@@ -8,6 +8,7 @@
     "/city",
     "/events",
     "/venues",
+    "/artists",
     "/genre",
     "/sitemap-entities.xml",
     "/go",

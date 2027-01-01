@@ -55,3 +55,17 @@ test('events editorial crawl list is replaced by the live grid', async ({ page }
   await expect(page.locator('#grid')).toBeAttached();
   await expect(page.locator('[data-server-entity]')).toHaveCount(0);
 });
+
+test('artist tiles are real links to the artist page', async ({ page }) => {
+  const artist = { id: '55555555-5555-4555-8555-555555555555', name: 'Headliner', genres: ['house'], image_url: null };
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.route('**/rest/v1/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.route('**/rest/v1/events?**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': '0-0/1' }, body: JSON.stringify([{
+    id: '11111111-1111-4111-8111-111111111111', title: 'Show', date: '2036-01-15T03:00:00Z', city: 'Denver', state: 'CO', venue_name: 'Ogden',
+    lifecycle_status: 'scheduled', ticket_status: 'unknown', event_artists: [{ artists: artist }],
+  }]) }));
+  await page.goto('/artists');
+  const tile = page.locator('#grid-artists a.atile-open');
+  await expect(tile).toHaveAttribute('href', `/artist/${artist.id}/headliner`);
+  await expect(tile).toHaveCSS('text-decoration-line', 'none');
+});
