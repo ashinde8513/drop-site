@@ -584,6 +584,7 @@
         var left = el('div');
         left.appendChild(renderHero(ev));
         left.appendChild(renderFacts(ev));
+        left.appendChild(D.appCta('event', D.eventAppNote(ev)));
         var lineup = renderLineup(ev); if (lineup) left.appendChild(lineup);
         var desc = renderDescription(ev); if (desc) left.appendChild(desc);
         var compare = renderPriceCompare(ev); if (compare) left.appendChild(compare);

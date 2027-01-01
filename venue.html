@@ -270,6 +270,8 @@
         body.appendChild(about);
         if (kbyg) body.appendChild(kbyg);
 
+        body.appendChild(D.appCta('venue', 'Follow ' + v.name + ' in the Drop app for new show alerts.'));
+
         // ---- Upcoming shows ----
         var gridSec = D.el('div', events.length ? 'ven-section' : null);
         gridSec.appendChild(D.el('h2', 'sec-h2', 'Upcoming at ' + v.name));

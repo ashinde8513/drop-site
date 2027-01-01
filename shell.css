@@ -123,6 +123,12 @@
 .btn--secondary.is-loading::after, .btn--ghost.is-loading::after { color: var(--text); }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 
+/* App button row (event, artist, venue, genre, guide pages). Two-class
+   selectors so .doc's link and paragraph rules don't restyle it in guides. */
+.app-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-md); margin: var(--sp-xl) 0; padding: var(--sp-md); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.app-cta > p { flex: 1 1 220px; margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); line-height: var(--lh-base); }
+.app-cta > .btn { color: var(--text); text-decoration: none; }
+
 /* ========================================================================
    Metric / stat.
    ======================================================================== */
@@ -331,7 +337,7 @@
   .m-stack { grid-template-columns: 1fr !important; }
   .m-2col { grid-template-columns: 1fr 1fr !important; }
   /* legal: sidebar → horizontal rail on top */
-  .legal-grid { grid-template-columns: 1fr !important; gap: var(--sp-lg) !important; padding-left: var(--sp-md) !important; padding-right: var(--sp-md) !important; }
+  .legal-grid { grid-template-columns: minmax(0, 1fr) !important; gap: var(--sp-lg) !important; padding-left: var(--sp-md) !important; padding-right: var(--sp-md) !important; }
   .legal-nav { position: static !important; top: auto !important; flex-direction: row !important; gap: var(--sp-sm) !important; overflow-x: auto; scrollbar-width: none; padding-bottom: var(--sp-xs); border-bottom: 1px solid var(--border); }
   .legal-nav::-webkit-scrollbar { display: none; }
   .legal-nav > button { flex: 0 0 auto; white-space: nowrap; }

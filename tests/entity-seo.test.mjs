@@ -9,7 +9,7 @@ import {
   isIndexableArtist, isIndexableEvent, isIndexableVenue, renderTemplate, routeId,
   safeAttributionQuery, schemaEventStatus, schemaOfferAvailability, sitemapXml, slugify,
   ticketActionText, venuePath, redirectResponse, eventLd, plainText, clipText, eventTitle, countryOf, getArtist, sitemapEntities, venueDirectoryHtml, withVenueDirectory,
-  getNextShows, isPastEvent, withArtistDirectory, directoryPage, getEntityUrls,
+  getNextShows, isPastEvent, eventAppNote, artistView, venueView, withArtistDirectory, directoryPage, getEntityUrls,
 } from '../src/entity-seo.mjs';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -922,4 +922,34 @@ test('event data gives a TBA-time show its calendar date, not the midnight-UTC p
   assert.equal(tba.endDate, '2026-12-13');
   const timed = eventLd(catalogEvent({ date: '2026-09-01T02:00:00Z', time_tbd: false }));
   assert.equal(timed.startDate, '2026-09-01T02:00:00Z');
+});
+
+test('event, artist and venue HTML carry one app button that works without scripts, after the ticket link', () => {
+  const event = catalogEvent({ ticket_url: 'https://www.axs.com/e/1', ticket_status: 'available', date: new Date(Date.now() + 864e5).toISOString() });
+  const button = /<a class="btn btn--secondary btn--sm" data-app-download="(\w+)" href="\/download">⤓ Download the app<\/a>/g;
+  const bodies = {
+    event: eventView(event).body,
+    artist: artistView({ artist: { id: artistId, name: 'A <b>' }, events: [event] }).body,
+    venue: venueView({ venue: { id: venueId, name: 'Room', city: 'Denver', state: 'CO' }, events: [event] }).body,
+  };
+  for (const [from, body] of Object.entries(bodies)) assert.deepEqual([...body.matchAll(button)].map((m) => m[1]), [from]);
+  assert.ok(bodies.event.indexOf('Get tickets') < bodies.event.indexOf('data-app-download'));
+  assert.ok(bodies.artist.includes('Follow A &lt;b&gt; in the Drop app for new show alerts.'));
+});
+
+test('the app note fits the show, and the browser says the same as the server', () => {
+  const window = {};
+  vm.runInNewContext(readFileSync(new URL('../data.js', import.meta.url), 'utf8'), { window, document: { addEventListener() {} }, navigator: { userAgent: '' }, location: { search: '', hostname: 'localhost' }, localStorage: { getItem() { return null; }, setItem() {} }, console, URL, URLSearchParams, fetch: () => Promise.reject(new Error('offline')) });
+  const past = '2026-01-01T02:00:00Z';
+  const next = new Date(Date.now() + 864e5).toISOString();
+  for (const [fields, note] of [
+    [{ date: next }, 'Save this show and plan it with friends in the Drop app.'],
+    [{ date: past, lifecycle_status: 'postponed' }, 'Save this show and plan it with friends in the Drop app.'],
+    [{ date: past, end_date: null }, "Keep a history of the shows you've been to in the Drop app."],
+    [{ date: next, lifecycle_status: 'cancelled' }, 'Find your next show and plan it with friends in the Drop app.'],
+  ]) {
+    const event = catalogEvent({ title: 'Show', ...fields });
+    assert.equal(eventAppNote(event), note);
+    assert.equal(window.Drop.eventAppNote(event), note);
+  }
 });

@@ -566,6 +566,13 @@
     return 'View ticket details';
   };
 
+  // Same wording as src/entity-seo.mjs eventAppNote. Keep the two equal.
+  Drop.eventAppNote = function (event) {
+    if (event && event.lifecycle_status === 'cancelled') return 'Find your next show and plan it with friends in the Drop app.';
+    if (Drop.isPastEvent(event)) return "Keep a history of the shows you've been to in the Drop app.";
+    return 'Save this show and plan it with friends in the Drop app.';
+  };
+
   // Human seller name from a ticket URL's hostname ("www.ticketmaster.com" →
   // "Ticketmaster"). Shared by the site's event page and the app shell so the
   // ticket listing is always labeled with the real seller, never a made-up one.

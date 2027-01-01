@@ -450,6 +450,18 @@ export function eventTitle(event) {
 }
 const TITLE_MAX = 65;
 
+// The one visible app button on event, artist, venue and guide pages. site.js sends
+// phones to their store; without scripts it opens /download, which has both badges.
+export const NEXT_SHOW_NOTE = 'Find your next show and plan it with friends in the Drop app.';
+export function appCta(from, note) {
+  return '<div class="app-cta"><p>' + escapeHtml(note) + '</p><a class="btn btn--secondary btn--sm" data-app-download="' + from + '" href="/download">⤓ Download the app</a></div>';
+}
+export function eventAppNote(event) {
+  if (event.lifecycle_status === 'cancelled') return NEXT_SHOW_NOTE;
+  if (isPastEvent(event)) return "Keep a history of the shows you've been to in the Drop app.";
+  return 'Save this show and plan it with friends in the Drop app.';
+}
+
 export function eventView(event, { nearby = [], cityPath = null } = {}) {
   const canonical = 'https://trydropapp.com' + eventPath(event);
   const location = [event.venue_name, event.city, event.state].filter(Boolean).join(', ');
@@ -478,7 +490,7 @@ export function eventView(event, { nearby = [], cityPath = null } = {}) {
       escapeHtml(shortEventDate(next.date, next.time_tbd ? 'UTC' : next.timezone)) + (next.venue_name ? ' · ' + escapeHtml(next.venue_name) : '') + '</li>').join('') + '</ul>'
     : '';
   const cityLink = cityPath ? '<p><a href="' + escapeHtml(cityPath) + '">All EDM shows in ' + escapeHtml(event.city) + '</a></p>' : '';
-  const body = '<article class="wrap" style="padding:32px 0"><h1>' + escapeHtml(event.title) + '</h1><p>' + escapeHtml(dateText) + ' · ' + where + '</p>' + lineup + '<p>' + escapeHtml(about) + '</p><p><strong>Status:</strong> ' + escapeHtml(statusText) + '</p>' + ticket + more + cityLink + '</article>';
+  const body = '<article class="wrap" style="padding:32px 0"><h1>' + escapeHtml(event.title) + '</h1><p>' + escapeHtml(dateText) + ' · ' + where + '</p>' + lineup + '<p>' + escapeHtml(about) + '</p><p><strong>Status:</strong> ' + escapeHtml(statusText) + '</p>' + ticket + appCta('event', eventAppNote(event)) + more + cityLink + '</article>';
   const jsonLd = { '@context': 'https://schema.org', ...eventLd(event, { canonical, image, description }) };
   return { title: eventTitle(event), description, canonical, image, body, jsonLd, appArgument: canonical, indexable: isIndexableEvent(event) && !isPastEvent(event) };
 }
@@ -530,7 +542,8 @@ function entityBody({ section, sectionHref, name, path, lead, events, withVenue,
   const follow = 'https://app.trydropapp.com/?mode=login&next=' + encodeURIComponent(path);
   return '<article class="wrap" style="padding:32px 0"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="' + sectionHref + '">' + section + '</a> / ' + escapeHtml(name) + '</nav>' +
     '<h1>' + escapeHtml(name) + '</h1><p>' + escapeHtml(lead) + '</p>' +
-    '<p><a href="' + escapeHtml(follow) + '">Follow ' + escapeHtml(name) + ' on Drop</a> · <a href="/download">Get the Drop app</a></p>' + extra +
+    '<p><a href="' + escapeHtml(follow) + '">Follow ' + escapeHtml(name) + ' on Drop</a></p>' + extra +
+    appCta(section === 'Venues' ? 'venue' : 'artist', 'Follow ' + name + ' in the Drop app for new show alerts.') +
     '<h2>Upcoming shows</h2>' + (shown.length ? '<ul>' + shown.map((event) => showItem(event, withVenue)).join('') + '</ul>' + more : '<p>No upcoming shows listed right now.</p>') + '</article>';
 }
 function nextShowText(events, withVenue) {

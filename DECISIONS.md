@@ -1,5 +1,11 @@
 # Decisions
 
+## 2027-01-01 — One app button on event, artist, venue, genre and guide pages
+
+Proposed in the draft PR; wording and look need the founder's approval before merge. Each page shows one secondary button, "⤓ Download the app" (the home and city wording), with one line saying what the app does for that page. It reuses the existing store links and page-type campaign names and adds no tracking.
+
+It sits after the page's first facts or shows, never above them: the ticket button stays the main action, and on iPhone Safari Apple's own banner already fills the first screen. Lines claim only features the app has: save and plan a show, show history, follow alerts.
+
 ## 2027-01-01 — Finished shows and TBA venues are not index-eligible
 
 Extends the 2026-08-02 index gate (proposed in the draft PR; in force once merged). A show whose last listed date is more than 36 hours ago keeps its page and its links, but the page is `noindex, follow`, says "This show has ended", and makes no ticket-availability claim. The last listed date is the later of `date` and `end_date`, or the Nth day when the title sells an "N Day Pass" or "N Day Ticket". The 36 hours cover date-only shows stored at midnight UTC and a festival's final night.
