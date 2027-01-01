@@ -494,8 +494,8 @@ test.describe('website smoke', () => {
     await expect(privacy).toContainText('turn either channel off at any time in Edit profile');
     await expect(privacy).toContainText('One verified phone can belong to only one Drop account');
     await expect(privacy).toContainText('Twilio processes the phone number');
-    await expect(privacy).toContainText('processed on your device');
-    await expect(privacy).toContainText('not transmitted to or retained by Drop');
+    await expect(privacy).toContainText('These coordinates are not sent to or retained by Drop');
+    await expect(privacy).toContainText('Apple or Google may process them to name the city');
     await expect(privacy).toContainText('ticket-wallet records');
     await expect(privacy).toContainText('Expo push token');
     await expect(privacy).toContainText(
