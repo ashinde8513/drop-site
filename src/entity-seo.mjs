@@ -513,7 +513,7 @@ export function venueView(data, { knowBeforeYouGo = '' } = {}) {
   const count = events.length + ' upcoming show' + (events.length === 1 ? '' : 's');
   const description = clipText(count + ' at ' + venue.name + (place ? ' in ' + place : '') + '.' + nextShowText(events, false) + ' Lineups and ticket links on Drop.', 155);
   const address = { '@type': 'PostalAddress', streetAddress: venue.address || undefined, addressLocality: venue.city, addressRegion: venue.state };
-  const lead = [venue.address, place].filter(Boolean).join(' · ') + ' — ' + count + '.';
+  const lead = (venue.address?.includes(', ' + venue.city) ? venue.address : [venue.address, place].filter(Boolean).join(' · ')) + ' — ' + count + '.';
   const body = entityBody({ section: 'Venues', sectionHref: '/venues', name: venue.name, path, lead, events, withVenue: false, extra: knowBeforeYouGo });
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'MusicVenue', name: venue.name, url: canonical, address,
