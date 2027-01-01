@@ -437,10 +437,12 @@ test('venue pages describe their shows as MusicEvent at a Place', async () => {
 
 test('venue page prints the city once when the address already has it', async () => {
   const { venueView } = await import('../src/entity-seo.mjs');
-  const lead = (address) => venueView({ venue: { id: venueId, name: 'Red Rocks', city: 'Morrison', state: 'CO', address }, events: [] }).body.match(/<\/h1><p>([^<]*)<\/p>/)[1];
+  const lead = (address, city = 'Morrison', state = 'CO') => venueView({ venue: { id: venueId, name: 'Red Rocks', city, state, address }, events: [] }).body.match(/<\/h1><p>([^<]*)<\/p>/)[1];
   assert.equal(lead('1 Main St, Morrison, CO 80465'), '1 Main St, Morrison, CO 80465 — 0 upcoming shows.');
   assert.equal(lead('1 Main St'), '1 Main St · Morrison, CO — 0 upcoming shows.');
   assert.equal(lead(null), 'Morrison, CO — 0 upcoming shows.');
+  // The city inside a street name does not count.
+  assert.equal(lead('5406 South Tacoma Way, 98409', 'Tacoma', 'WA'), '5406 South Tacoma Way, 98409 · Tacoma, WA — 0 upcoming shows.');
 });
 
 test('venue and artist pages reach event-page SEO parity', async () => {
