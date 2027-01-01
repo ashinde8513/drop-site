@@ -9,10 +9,10 @@ test('privacy policy discloses the app data the App Privacy label declares', () 
   for (const [what, re] of [
     ['crash reporting via Sentry, unlinked', /crash report to our crash-reporting provider, Sentry.*not linked to your account/],
     ['Sentry listed as a service provider', /Sentry for crash reporting/],
-    ['precise location on crew notes, shared with the crew', /one precise point \(latitude and longitude\).*members of that plan's crew/],
+    ['precise location on crew notes and who sees it', /one precise point \(latitude and longitude\).*plan's host and anyone invited who hasn't declined/],
     ['calendar read for import, write for add', /adds shows you choose to your calendar.*reads calendar events on your device/],
     ['photo dates/locations read on device', /reads photo dates and locations on your device/],
-    ['required phone verification', /requires verifying a mobile phone number/],
+    ['phone verification for social features', /Social features require verifying a mobile number by SMS/],
     ['SoundCloud import', /Apple Music or SoundCloud/],
     ['no raw contact upload', /raw address-book details are not uploaded to or stored by Drop/],
     ['Google Fonts recipient (audit 06 M4)', /Google Fonts, which receives your IP address/],
