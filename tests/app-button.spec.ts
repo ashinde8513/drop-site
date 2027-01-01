@@ -15,8 +15,9 @@ const PAGES = [
   { name: 'upcoming event', from: 'event', path: `/event.html?id=${ID}`, event: show(20), note: 'Save this show and plan it with friends in the Drop app.' },
   { name: 'finished event', from: 'event', path: `/event.html?id=${ID}`, event: show(-20), note: "Keep a history of the shows you've been to in the Drop app." },
   { name: 'canceled event', from: 'event', path: `/event.html?id=${ID}`, event: show(20, { lifecycle_status: 'cancelled' }), note: NEXT },
-  { name: 'artist', from: 'artist', path: `/artist.html?id=${ARTIST.id}`, event: show(20), note: 'Follow Test Artist in the Drop app for new show alerts.' },
-  { name: 'venue', from: 'venue', path: '/venue.html?name=Test%20Room&city=Denver', event: show(20), note: 'Follow Test Room in the Drop app for new show alerts.' },
+  { name: 'artist', from: 'artist', path: `/artist.html?id=${ARTIST.id}`, event: show(20), note: 'Follow Test Artist in the Drop app to see new shows near you.' },
+  { name: 'venue', from: 'venue', path: '/venue.html?name=Test%20Room&city=Denver', event: show(20), note: 'Follow Test Room in the Drop app to see its new shows.' },
+  { name: 'TBA venue', from: 'venue', path: '/venue.html?name=TBA&city=Denver', event: show(20, { venue_name: 'TBA' }), note: NEXT },
   { name: 'genre', from: 'genre', path: '/genre.html?genre=House', event: show(20), note: NEXT },
   { name: 'guide', from: 'guides', path: '/guides/first-rave-guide', event: show(20), note: NEXT },
 ];
@@ -84,4 +85,11 @@ test.describe('without scripts', () => {
       await expect(page.locator('.app-cta a')).toBeVisible();
     });
   }
+});
+
+test('festival calendar tables fit a phone, Source column included', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/guides/edm-festival-calendar-2027');
+  const cut = await page.locator('.doc-table').evaluateAll(tables => tables.filter(t => t.scrollWidth > t.clientWidth).length);
+  expect(cut).toBe(0);
 });

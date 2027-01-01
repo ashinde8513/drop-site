@@ -9,7 +9,7 @@ import {
   isIndexableArtist, isIndexableEvent, isIndexableVenue, renderTemplate, routeId,
   safeAttributionQuery, schemaEventStatus, schemaOfferAvailability, sitemapXml, slugify,
   ticketActionText, venuePath, redirectResponse, eventLd, plainText, clipText, eventTitle, countryOf, getArtist, sitemapEntities, venueDirectoryHtml, withVenueDirectory,
-  getNextShows, isPastEvent, eventAppNote, artistView, venueView, withArtistDirectory, directoryPage, getEntityUrls,
+  getNextShows, isPastEvent, eventAppNote, venueAppNote, artistView, venueView, withArtistDirectory, directoryPage, getEntityUrls,
 } from '../src/entity-seo.mjs';
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -934,12 +934,18 @@ test('event, artist and venue HTML carry one app button that works without scrip
   };
   for (const [from, body] of Object.entries(bodies)) assert.deepEqual([...body.matchAll(button)].map((m) => m[1]), [from]);
   assert.ok(bodies.event.indexOf('Get tickets') < bodies.event.indexOf('data-app-download'));
-  assert.ok(bodies.artist.includes('Follow A &lt;b&gt; in the Drop app for new show alerts.'));
+  assert.ok(bodies.artist.includes('Follow A &lt;b&gt; in the Drop app to see new shows near you.'));
+  assert.ok(bodies.venue.includes('Follow Room in the Drop app to see its new shows.'));
 });
 
 test('the app note fits the show, and the browser says the same as the server', () => {
   const window = {};
   vm.runInNewContext(readFileSync(new URL('../data.js', import.meta.url), 'utf8'), { window, document: { addEventListener() {} }, navigator: { userAgent: '' }, location: { search: '', hostname: 'localhost' }, localStorage: { getItem() { return null; }, setItem() {} }, console, URL, URLSearchParams, fetch: () => Promise.reject(new Error('offline')) });
+  for (const name of ['Room', 'TBA', 'tba - Denver', '', null, 'Tbar Club']) {
+    const follow = name === 'Room' || name === 'Tbar Club';
+    assert.equal(venueAppNote(name), follow ? 'Follow ' + name + ' in the Drop app to see its new shows.' : 'Find your next show and plan it with friends in the Drop app.');
+    assert.equal(window.Drop.venueAppNote(name), venueAppNote(name));
+  }
   const past = '2026-01-01T02:00:00Z';
   const next = new Date(Date.now() + 864e5).toISOString();
   for (const [fields, note] of [

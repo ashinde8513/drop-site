@@ -461,6 +461,9 @@ export function eventAppNote(event) {
   if (isPastEvent(event)) return "Keep a history of the shows you've been to in the Drop app.";
   return 'Save this show and plan it with friends in the Drop app.';
 }
+export function venueAppNote(name) {
+  return !hasText(name) || NOT_A_VENUE.test(name) ? NEXT_SHOW_NOTE : 'Follow ' + name + ' in the Drop app to see its new shows.';
+}
 
 export function eventView(event, { nearby = [], cityPath = null } = {}) {
   const canonical = 'https://trydropapp.com' + eventPath(event);
@@ -543,7 +546,7 @@ function entityBody({ section, sectionHref, name, path, lead, events, withVenue,
   return '<article class="wrap" style="padding:32px 0"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="' + sectionHref + '">' + section + '</a> / ' + escapeHtml(name) + '</nav>' +
     '<h1>' + escapeHtml(name) + '</h1><p>' + escapeHtml(lead) + '</p>' +
     '<p><a href="' + escapeHtml(follow) + '">Follow ' + escapeHtml(name) + ' on Drop</a></p>' + extra +
-    appCta(section === 'Venues' ? 'venue' : 'artist', 'Follow ' + name + ' in the Drop app for new show alerts.') +
+    (section === 'Venues' ? appCta('venue', venueAppNote(name)) : appCta('artist', 'Follow ' + name + ' in the Drop app to see new shows near you.')) +
     '<h2>Upcoming shows</h2>' + (shown.length ? '<ul>' + shown.map((event) => showItem(event, withVenue)).join('') + '</ul>' + more : '<p>No upcoming shows listed right now.</p>') + '</article>';
 }
 function nextShowText(events, withVenue) {

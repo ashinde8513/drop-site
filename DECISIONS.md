@@ -4,7 +4,7 @@
 
 Proposed in the draft PR; wording and look need the founder's approval before merge. Each page shows one secondary button, "⤓ Download the app" (the home and city wording), with one line saying what the app does for that page. It reuses the existing store links and page-type campaign names and adds no tracking.
 
-It sits after the page's first facts or shows, never above them: the ticket button stays the main action, and on iPhone Safari Apple's own banner already fills the first screen. Lines claim only features the app has: save and plan a show, show history, follow alerts.
+It sits after the page's first facts or shows, never above them: the ticket button stays the main action, and on iPhone Safari Apple's own banner already fills the first screen. Lines claim only features the app has. Artist and venue lines say where new shows appear (the app's Notifications screen) and promise no push alert: artist shows there are limited to the user's home state, and Android push is unproven. A venue named "TBA" gets the general line.
 
 ## 2027-01-01 — Finished shows and TBA venues are not index-eligible
 
