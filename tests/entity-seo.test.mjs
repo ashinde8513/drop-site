@@ -435,6 +435,14 @@ test('venue pages describe their shows as MusicEvent at a Place', async () => {
   assert.equal(place.event[0].location.address.streetAddress, '1 Main St');
 });
 
+test('venue page prints the city once when the address already has it', async () => {
+  const { venueView } = await import('../src/entity-seo.mjs');
+  const lead = (address) => venueView({ venue: { id: venueId, name: 'Red Rocks', city: 'Morrison', state: 'CO', address }, events: [] }).body.match(/<\/h1><p>([^<]*)<\/p>/)[1];
+  assert.equal(lead('1 Main St, Morrison, CO 80465'), '1 Main St, Morrison, CO 80465 — 0 upcoming shows.');
+  assert.equal(lead('1 Main St'), '1 Main St · Morrison, CO — 0 upcoming shows.');
+  assert.equal(lead(null), 'Morrison, CO — 0 upcoming shows.');
+});
+
 test('venue and artist pages reach event-page SEO parity', async () => {
   const { venueView, artistView } = await import('../src/entity-seo.mjs');
   const artist = { id: artistId, name: 'Subtronics', genres: ['dubstep'], image_url: 'https://img.test/s.jpg', website_url: 'https://subtronics.test' };
